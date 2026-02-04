@@ -1,0 +1,20 @@
+{
+  "name": "custody-tracker",
+  "version": "1.0.0",
+  "description": "Hyperledger Fabric chaincode for parcel custody tracking",
+  "main": "index.js",
+  "scripts": {
+    "start": "fabric-chaincode-node start",
+    "test": "jest"
+  },
+  "dependencies": {
+    "fabric-contract-api": "^2.5.4",
+    "fabric-shim": "^2.5.4"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}
