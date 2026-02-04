@@ -1,0 +1,12 @@
+#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/husky.sh"
+
+# Run linting and formatting checks
+npm run lint
+npm run format:check
+
+# Run type checking
+npx nx run-many --target=type-check --all
+
+# Run tests for changed files
+npm test -- --passWithNoTests --findRelatedTests --bail

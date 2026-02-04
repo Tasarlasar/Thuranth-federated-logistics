@@ -1,0 +1,25 @@
+{
+  "name": "@thuranth/database",
+  "version": "1.0.0",
+  "description": "Database layer with TypeORM repositories for Thuranth platform",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "test": "jest",
+    "lint": "eslint src --ext .ts",
+    "format": "prettier --write src",
+    "typeorm": "typeorm-ts-node-commonjs"
+  },
+  "dependencies": {
+    "@thuranth/shared-types": "^1.0.0",
+    "typeorm": "^0.3.17",
+    "pg": "^8.11.3",
+    "reflect-metadata": "^0.1.13"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.10.9",
+    "typescript": "^5.3.3",
+    "sqlite3": "^5.1.6"
+  }
+}

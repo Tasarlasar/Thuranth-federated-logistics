@@ -1,0 +1,290 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: pdcp-postgres
+    environment:
+      POSTGRES_DB: pdcp
+      POSTGRES_USER: pdcp_user
+      POSTGRES_PASSWORD: pdcp_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pdcp_user -d pdcp"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - thuranth-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: pdcp-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - thuranth-network
+
+  # Core Services
+  api-gateway:
+    build:
+      context: .
+      dockerfile: services/api-gateway/Dockerfile
+    container_name: thuranth-api-gateway
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=production
+      - PORT=3001
+      - REDIS_URL=redis://redis:6379
+      - JWT_SECRET=${JWT_SECRET:-your-secret-key}
+      - SERVICE_SECRET_KEY=${SERVICE_SECRET_KEY:-service-secret}
+    depends_on:
+      - redis
+    networks:
+      - thuranth-network
+    profiles:
+      - services
+
+  decision-engine:
+    build:
+      context: .
+      dockerfile: services/decision-engine/Dockerfile
+    container_name: thuranth-decision-engine
+    ports:
+      - "3002:3001"
+    environment:
+      - NODE_ENV=production
+      - PORT=3001
+      - DATABASE_URL=postgresql://pdcp_user:pdcp_password@postgres:5432/pdcp
+      - REDIS_URL=redis://redis:6379
+      - GOOGLE_MAPS_API_KEY=${GOOGLE_MAPS_API_KEY}
+      - SERVICE_SECRET_KEY=${SERVICE_SECRET_KEY:-service-secret}
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - thuranth-network
+    profiles:
+      - services
+
+  trust-score-engine:
+    build:
+      context: .
+      dockerfile: services/trust-score-engine/Dockerfile
+    container_name: thuranth-trust-score-engine
+    ports:
+      - "3003:3002"
+    environment:
+      - NODE_ENV=production
+      - PORT=3002
+      - DATABASE_URL=postgresql://pdcp_user:pdcp_password@postgres:5432/pdcp
+      - SERVICE_SECRET_KEY=${SERVICE_SECRET_KEY:-service-secret}
+    depends_on:
+      - postgres
+    networks:
+      - thuranth-network
+    profiles:
+      - services
+
+  notification-service:
+    build:
+      context: .
+      dockerfile: services/notification-service/Dockerfile
+    container_name: thuranth-notification-service
+    ports:
+      - "3004:3003"
+    environment:
+      - NODE_ENV=production
+      - PORT=3003
+      - PUSH_NOTIFICATION_KEY=${PUSH_NOTIFICATION_KEY}
+      - SMS_GATEWAY_URL=${SMS_GATEWAY_URL}
+      - EMAIL_SERVICE_URL=${EMAIL_SERVICE_URL}
+      - SERVICE_SECRET_KEY=${SERVICE_SECRET_KEY:-service-secret}
+    networks:
+      - thuranth-network
+    profiles:
+      - services
+
+  audit-service:
+    build:
+      context: .
+      dockerfile: services/audit-service/Dockerfile
+    container_name: thuranth-audit-service
+    ports:
+      - "3005:3005"
+    environment:
+      - NODE_ENV=production
+      - PORT=3005
+      - DATABASE_URL=postgresql://pdcp_user:pdcp_password@postgres:5432/pdcp
+      - LOG_RETENTION_DAYS=90
+      - SERVICE_SECRET_KEY=${SERVICE_SECRET_KEY:-service-secret}
+    depends_on:
+      - postgres
+    networks:
+      - thuranth-network
+    profiles:
+      - services
+
+  blockchain-service:
+    build:
+      context: .
+      dockerfile: services/blockchain-service/Dockerfile
+    container_name: thuranth-blockchain-service
+    ports:
+      - "3006:3006"
+    environment:
+      - NODE_ENV=production
+      - PORT=3006
+      - FABRIC_NETWORK_PATH=/app/network
+      - SERVICE_SECRET_KEY=${SERVICE_SECRET_KEY:-service-secret}
+    volumes:
+      - ./services/blockchain-service/network:/app/network
+    networks:
+      - thuranth-network
+    profiles:
+      - services
+      - blockchain
+
+  configuration-service:
+    build:
+      context: .
+      dockerfile: services/configuration-service/Dockerfile
+    container_name: thuranth-configuration-service
+    ports:
+      - "3007:3007"
+    environment:
+      - NODE_ENV=production
+      - PORT=3007
+      - DATABASE_URL=postgresql://pdcp_user:pdcp_password@postgres:5432/pdcp
+      - SERVICE_SECRET_KEY=${SERVICE_SECRET_KEY:-service-secret}
+    depends_on:
+      - postgres
+    networks:
+      - thuranth-network
+    profiles:
+      - services
+
+  # Test databases
+  postgres-test:
+    image: postgres:15-alpine
+    container_name: pdcp-postgres-test
+    environment:
+      POSTGRES_DB: pdcp_test
+      POSTGRES_USER: pdcp_test_user
+      POSTGRES_PASSWORD: pdcp_test_password
+    ports:
+      - "5433:5432"
+    volumes:
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - thuranth-network
+    profiles:
+      - test
+
+  redis-test:
+    image: redis:7-alpine
+    container_name: pdcp-redis-test
+    ports:
+      - "6380:6379"
+    networks:
+      - thuranth-network
+    profiles:
+      - test
+
+  # Hyperledger Fabric Network Components
+  ca.org1.thuranth.com:
+    image: hyperledger/fabric-ca:1.5.7
+    container_name: ca.org1.thuranth.com
+    environment:
+      - FABRIC_CA_HOME=/etc/hyperledger/fabric-ca-server
+      - FABRIC_CA_SERVER_CA_NAME=ca-org1
+      - FABRIC_CA_SERVER_TLS_ENABLED=true
+      - FABRIC_CA_SERVER_PORT=7054
+    ports:
+      - "7054:7054"
+    command: sh -c 'fabric-ca-server start -b admin:adminpw -d'
+    volumes:
+      - ./services/blockchain-service/organizations/fabric-ca/org1:/etc/hyperledger/fabric-ca-server
+    networks:
+      - thuranth-network
+    profiles:
+      - blockchain
+
+  orderer.thuranth.com:
+    image: hyperledger/fabric-orderer:2.5.4
+    container_name: orderer.thuranth.com
+    environment:
+      - FABRIC_LOGGING_SPEC=INFO
+      - ORDERER_GENERAL_LISTENADDRESS=0.0.0.0
+      - ORDERER_GENERAL_LISTENPORT=7050
+      - ORDERER_GENERAL_LOCALMSPID=OrdererMSP
+      - ORDERER_GENERAL_LOCALMSPDIR=/var/hyperledger/orderer/msp
+      - ORDERER_GENERAL_TLS_ENABLED=true
+      - ORDERER_GENERAL_TLS_PRIVATEKEY=/var/hyperledger/orderer/tls/server.key
+      - ORDERER_GENERAL_TLS_CERTIFICATE=/var/hyperledger/orderer/tls/server.crt
+      - ORDERER_GENERAL_TLS_ROOTCAS=[/var/hyperledger/orderer/tls/ca.crt]
+      - ORDERER_GENERAL_BOOTSTRAPMETHOD=none
+      - ORDERER_CHANNELPARTICIPATION_ENABLED=true
+    working_dir: /root
+    command: orderer
+    volumes:
+      - ./services/blockchain-service/organizations/ordererOrganizations/thuranth.com/orderers/orderer.thuranth.com/msp:/var/hyperledger/orderer/msp
+      - ./services/blockchain-service/organizations/ordererOrganizations/thuranth.com/orderers/orderer.thuranth.com/tls:/var/hyperledger/orderer/tls
+      - orderer.thuranth.com:/var/hyperledger/production/orderer
+    ports:
+      - "7050:7050"
+    networks:
+      - thuranth-network
+    profiles:
+      - blockchain
+
+  peer0.org1.thuranth.com:
+    image: hyperledger/fabric-peer:2.5.4
+    container_name: peer0.org1.thuranth.com
+    environment:
+      - FABRIC_LOGGING_SPEC=INFO
+      - CORE_PEER_TLS_ENABLED=true
+      - CORE_PEER_ID=peer0.org1.thuranth.com
+      - CORE_PEER_ADDRESS=peer0.org1.thuranth.com:7051
+      - CORE_PEER_LISTENADDRESS=0.0.0.0:7051
+      - CORE_PEER_CHAINCODEADDRESS=peer0.org1.thuranth.com:7052
+      - CORE_PEER_CHAINCODELISTENADDRESS=0.0.0.0:7052
+      - CORE_PEER_GOSSIP_BOOTSTRAP=peer0.org1.thuranth.com:7051
+      - CORE_PEER_GOSSIP_EXTERNALENDPOINT=peer0.org1.thuranth.com:7051
+      - CORE_PEER_LOCALMSPID=Org1MSP
+      - CORE_PEER_MSPCONFIGPATH=/etc/hyperledger/fabric/msp
+    volumes:
+      - ./services/blockchain-service/organizations/peerOrganizations/org1.thuranth.com/peers/peer0.org1.thuranth.com:/etc/hyperledger/fabric
+      - peer0.org1.thuranth.com:/var/hyperledger/production
+    working_dir: /root
+    command: peer node start
+    ports:
+      - "7051:7051"
+    networks:
+      - thuranth-network
+    profiles:
+      - blockchain
+
+volumes:
+  postgres_data:
+  redis_data:
+  orderer.thuranth.com:
+  peer0.org1.thuranth.com:
+
+networks:
+  thuranth-network:
+    driver: bridge
+    name: thuranth-network

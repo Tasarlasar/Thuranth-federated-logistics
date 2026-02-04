@@ -1,0 +1,45 @@
+{
+  "workflows": [
+    {
+      "name": "Complete Consolidation Decision Workflow",
+      "status": "PASSED",
+      "duration": 2,
+      "timestamp": "2026-02-04T12:58:02.956Z"
+    },
+    {
+      "name": "Custody Transfer End-to-End Flow",
+      "status": "PASSED",
+      "duration": 1,
+      "timestamp": "2026-02-04T12:58:02.957Z"
+    },
+    {
+      "name": "Real-time Communication Under Load",
+      "status": "PASSED",
+      "duration": 0,
+      "timestamp": "2026-02-04T12:58:02.957Z"
+    },
+    {
+      "name": "Offline/Online Synchronization",
+      "status": "PASSED",
+      "duration": 1,
+      "timestamp": "2026-02-04T12:58:02.958Z"
+    },
+    {
+      "name": "Audit Trail Completeness",
+      "status": "PASSED",
+      "duration": 0,
+      "timestamp": "2026-02-04T12:58:02.958Z"
+    },
+    {
+      "name": "System Performance Under Load",
+      "status": "FAILED",
+      "error": "Response time success rate too low: 65.0%",
+      "timestamp": "2026-02-04T12:58:02.958Z"
+    }
+  ],
+  "summary": {
+    "total": 6,
+    "passed": 5,
+    "failed": 1
+  }
+}

@@ -1,0 +1,143 @@
+# =============================================================================
+# THURANTH PLATFORM - TEAM COLLABORATION .GITIGNORE
+# =============================================================================
+# This .gitignore is optimized for team collaboration
+# All frontend/backend logic and source code is included for teammates
+
+# =============================================================================
+# DEPENDENCIES (Exclude - teammates should run npm install)
+# =============================================================================
+node_modules/
+*/node_modules/
+.pnp
+.pnp.js
+
+# =============================================================================
+# BUILD OUTPUTS (Exclude - generated during build process)
+# =============================================================================
+dist/
+*/dist/
+build/
+*/build/
+.next/
+out/
+
+# =============================================================================
+# ENVIRONMENT FILES (Exclude - contain sensitive data)
+# =============================================================================
+# Keep .env.example files for teammates to copy
+.env
+.env.local
+.env.production
+.env.staging
+.env.test
+# Exception: Keep example files
+!.env.example
+!**/.env.example
+
+# =============================================================================
+# LOGS (Exclude - generated at runtime)
+# =============================================================================
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+.pnpm-debug.log*
+
+# =============================================================================
+# CACHE & TEMPORARY FILES (Exclude - generated files)
+# =============================================================================
+.cache/
+.parcel-cache/
+.npm
+.eslintcache
+*.tsbuildinfo
+.nyc_output
+coverage/
+*/coverage/
+*.lcov
+
+# =============================================================================
+# RUNTIME DATA (Exclude - generated at runtime)
+# =============================================================================
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# =============================================================================
+# DATABASE FILES (Exclude - contain data, not schema)
+# =============================================================================
+*.sqlite
+*.sqlite3
+*.db
+# Exception: Keep schema files
+!*schema*.sql
+!*migration*.sql
+
+# =============================================================================
+# EDITOR & IDE FILES (Exclude - personal preferences)
+# =============================================================================
+.vscode/settings.json
+.vscode/launch.json
+.vscode/tasks.json
+.idea/
+*.swp
+*.swo
+*~
+# Exception: Keep shared VS Code extensions and workspace settings
+!.vscode/extensions.json
+!.vscode/workspace.json
+
+# =============================================================================
+# OPERATING SYSTEM FILES (Exclude - OS generated)
+# =============================================================================
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# =============================================================================
+# DOCKER & DEPLOYMENT (Exclude - environment specific)
+# =============================================================================
+.dockerignore
+docker-compose.override.yml
+
+# =============================================================================
+# TEST OUTPUTS (Exclude - generated during testing)
+# =============================================================================
+test-results/
+playwright-report/
+playwright/.cache/
+junit.xml
+coverage.xml
+
+# =============================================================================
+# BLOCKCHAIN NETWORK DATA (Exclude - generated network files)
+# =============================================================================
+services/blockchain-service/network/crypto-config/
+services/blockchain-service/network/channel-artifacts/
+services/blockchain-service/network/chaincode-packages/
+
+# =============================================================================
+# WHAT'S INCLUDED FOR TEAMMATES:
+# =============================================================================
+# ✅ All source code (frontend & backend)
+# ✅ All TypeScript/JavaScript logic
+# ✅ All React components and pages
+# ✅ All API endpoints and services
+# ✅ All database schemas and migrations
+# ✅ All configuration files
+# ✅ All documentation and README files
+# ✅ All package.json files
+# ✅ All blockchain smart contracts (chaincode)
+# ✅ All ML algorithm implementations
+# ✅ All example environment files
+# ✅ All setup and deployment scripts
+# =============================================================================

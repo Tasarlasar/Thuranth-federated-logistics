@@ -1,0 +1,158 @@
+groups:
+  - name: thuranth_performance_alerts
+    rules:
+      # High HTTP request latency
+      - alert: HighHTTPLatency
+        expr: histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket[5m])) by (le, service)) > 5
+        for: 2m
+        labels:
+          severity: warning
+          service: "{{ $labels.service }}"
+        annotations:
+          summary: "High HTTP request latency detected"
+          description: "Service {{ $labels.service }} has 95th percentile latency above 5 seconds for more than 2 minutes"
+
+      # Decision engine processing time too high
+      - alert: SlowDecisionProcessing
+        expr: histogram_quantile(0.95, sum(rate(decision_engine_processing_seconds_bucket[5m])) by (le)) > 10
+        for: 1m
+        labels:
+          severity: critical
+          component: decision-engine
+        annotations:
+          summary: "Decision engine processing is too slow"
+          description: "Decision engine 95th percentile processing time is above 10 seconds"
+
+      # High error rate
+      - alert: HighErrorRate
+        expr: sum(rate(http_requests_total{status_code=~"5.."}[5m])) by (service) / sum(rate(http_requests_total[5m])) by (service) > 0.01
+        for: 2m
+        labels:
+          severity: critical
+          service: "{{ $labels.service }}"
+        annotations:
+          summary: "High error rate detected"
+          description: "Service {{ $labels.service }} has error rate above 1% for more than 2 minutes"
+
+      # SLA violation risk too high
+      - alert: HighSLAViolationRisk
+        expr: max(sla_violation_risk) > 0.8
+        for: 1m
+        labels:
+          severity: critical
+          component: sla-monitoring
+        annotations:
+          summary: "High SLA violation risk detected"
+          description: "SLA violation risk is above 80% for vehicle {{ $labels.vehicle_id }}"
+
+      # Too many pending decisions
+      - alert: TooManyPendingDecisions
+        expr: sum(pending_decisions_total) > 100
+        for: 5m
+        labels:
+          severity: warning
+          component: decision-engine
+        annotations:
+          summary: "Too many pending decisions"
+          description: "There are {{ $value }} pending decisions, which may indicate processing bottleneck"
+
+      # Low cache hit rate
+      - alert: LowCacheHitRate
+        expr: sum(rate(cache_operations_total{result="hit"}[5m])) / sum(rate(cache_operations_total[5m])) < 0.8
+        for: 5m
+        labels:
+          severity: warning
+          component: cache
+        annotations:
+          summary: "Low cache hit rate"
+          description: "Cache hit rate is below 80% ({{ $value | humanizePercentage }})"
+
+      # High database connection usage
+      - alert: HighDatabaseConnections
+        expr: sum(database_connections_active) by (service) > 80
+        for: 2m
+        labels:
+          severity: warning
+          service: "{{ $labels.service }}"
+        annotations:
+          summary: "High database connection usage"
+          description: "Service {{ $labels.service }} is using {{ $value }} database connections"
+
+      # Blockchain transaction failures
+      - alert: BlockchainTransactionFailures
+        expr: sum(rate(blockchain_transaction_seconds_count{status="failed"}[5m])) > 0.1
+        for: 1m
+        labels:
+          severity: critical
+          component: blockchain
+        annotations:
+          summary: "Blockchain transaction failures detected"
+          description: "Blockchain is experiencing {{ $value }} failed transactions per second"
+
+      # Service down
+      - alert: ServiceDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: "{{ $labels.job }}"
+        annotations:
+          summary: "Service is down"
+          description: "Service {{ $labels.job }} has been down for more than 1 minute"
+
+      # High memory usage
+      - alert: HighMemoryUsage
+        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) > 0.9
+        for: 2m
+        labels:
+          severity: warning
+          component: system
+        annotations:
+          summary: "High memory usage"
+          description: "Memory usage is above 90% ({{ $value | humanizePercentage }})"
+
+      # High CPU usage
+      - alert: HighCPUUsage
+        expr: 100 - (avg by(instance) (irate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 80
+        for: 2m
+        labels:
+          severity: warning
+          component: system
+        annotations:
+          summary: "High CPU usage"
+          description: "CPU usage is above 80% ({{ $value }}%)"
+
+  - name: thuranth_business_alerts
+    rules:
+      # No active vehicles
+      - alert: NoActiveVehicles
+        expr: sum(active_vehicles_total) == 0
+        for: 5m
+        labels:
+          severity: critical
+          component: fleet-management
+        annotations:
+          summary: "No active vehicles available"
+          description: "There are no active vehicles in the system for {{ $for }}"
+
+      # Trust score calculation failures
+      - alert: TrustScoreCalculationFailures
+        expr: increase(trust_score_calculation_seconds_count[5m]) == 0 and sum(active_vehicles_total) > 0
+        for: 10m
+        labels:
+          severity: warning
+          component: trust-score-engine
+        annotations:
+          summary: "Trust score calculations not happening"
+          description: "No trust score calculations have occurred in the last 10 minutes despite active vehicles"
+
+      # Notification delivery failures
+      - alert: NotificationDeliveryFailures
+        expr: sum(rate(notification_delivery_seconds_count{channel=~"critical|sms"}[5m])) == 0 and sum(pending_decisions_total{priority="HIGH"}) > 0
+        for: 2m
+        labels:
+          severity: critical
+          component: notification-service
+        annotations:
+          summary: "Critical notifications not being delivered"
+          description: "Critical notifications are not being delivered despite high priority pending decisions"

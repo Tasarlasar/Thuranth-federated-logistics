@@ -1,0 +1,27 @@
+{
+  "name": "@thuranth/workflow-engine",
+  "version": "1.0.0",
+  "description": "Workflow orchestration engine for Thuranth platform",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "test": "jest",
+    "lint": "eslint src/**/*.ts"
+  },
+  "dependencies": {
+    "@nestjs/common": "^10.0.0",
+    "@thuranth/shared-types": "*",
+    "@thuranth/service-discovery": "*",
+    "axios": "^1.6.0",
+    "uuid": "^9.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.4",
+    "@types/uuid": "^9.0.0",
+    "typescript": "^5.3.3",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.1.1"
+  }
+}

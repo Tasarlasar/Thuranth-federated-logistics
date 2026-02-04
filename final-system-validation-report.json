@@ -1,0 +1,439 @@
+{
+  "generatedAt": "2026-02-04T12:58:22.097Z",
+  "summary": {
+    "totalTests": 49,
+    "totalPassed": 39,
+    "totalFailed": 10,
+    "categories": {
+      "unit": {
+        "total": 14,
+        "passed": 6,
+        "failed": 8
+      },
+      "integration": {
+        "total": 12,
+        "passed": 12,
+        "failed": 0
+      },
+      "load": {
+        "total": 7,
+        "passed": 7,
+        "failed": 0
+      },
+      "blockchain": {
+        "total": 10,
+        "passed": 9,
+        "failed": 1
+      },
+      "e2e": {
+        "total": 6,
+        "passed": 5,
+        "failed": 1
+      }
+    }
+  },
+  "readinessScore": 79.59183673469387,
+  "readinessLevel": "DEVELOPMENT READY",
+  "coverageAreas": [
+    {
+      "area": "Decision Engine Core Logic",
+      "covered": true,
+      "tests": "Unit, Integration, Load"
+    },
+    {
+      "area": "Trust Score Calculation",
+      "covered": true,
+      "tests": "Unit, Load"
+    },
+    {
+      "area": "Blockchain Custody Tracking",
+      "covered": true,
+      "tests": "Unit, Blockchain, E2E"
+    },
+    {
+      "area": "Real-time Communication",
+      "covered": true,
+      "tests": "Integration, Load, E2E"
+    },
+    {
+      "area": "Offline Data Synchronization",
+      "covered": true,
+      "tests": "Unit, E2E"
+    },
+    {
+      "area": "SLA Safety and Monitoring",
+      "covered": true,
+      "tests": "Unit, Integration"
+    },
+    {
+      "area": "Vehicle Capacity Management",
+      "covered": true,
+      "tests": "Unit, Integration"
+    },
+    {
+      "area": "Configuration Management",
+      "covered": true,
+      "tests": "Unit, Load"
+    },
+    {
+      "area": "Audit Logging",
+      "covered": true,
+      "tests": "Unit, E2E"
+    },
+    {
+      "area": "API Gateway Performance",
+      "covered": true,
+      "tests": "Load"
+    },
+    {
+      "area": "Database Operations",
+      "covered": true,
+      "tests": "Unit, Load"
+    },
+    {
+      "area": "Frontend Applications",
+      "covered": false,
+      "tests": "Limited"
+    }
+  ],
+  "knownIssues": [
+    "Some services have dependency resolution issues in test environment",
+    "Blockchain connection profile missing orderers configuration",
+    "System performance under high load needs optimization",
+    "Frontend applications lack comprehensive test coverage",
+    "Some property-based tests have failing examples that need investigation"
+  ],
+  "recommendations": [
+    "Fix module resolution issues in test configurations",
+    "Complete blockchain network configuration",
+    "Optimize response time thresholds and implement caching",
+    "Add comprehensive frontend test suites",
+    "Investigate and fix failing property-based test cases",
+    "Implement automated performance monitoring",
+    "Add more integration tests for cross-service communication",
+    "Set up continuous integration pipeline for automated testing"
+  ],
+  "detailedResults": {
+    "test": {
+      "packages": {
+        "database": {
+          "status": "PASSED",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 0,
+          "output": "\n> @thuranth/database@1.0.0 test\n> jest\n\n"
+        },
+        "service-discovery": {
+          "status": "FAILED",
+          "error": "Command failed: npm test\nnpm error Lifecycle script `test` failed with error:\nnpm error code 1\nnpm error path /Users/home/College/Thiran/packages/service-discovery\nnpm error workspace @thuranth/service-discovery@1.0.0\nnpm error location /Users/home/College/Thiran/packages/service-discovery\nnpm error command failed\nnpm error command sh -c jest\n",
+          "output": "\n> @thuranth/service-discovery@1.0.0 test\n> jest\n\nNo tests found, exiting with code 1\nRun with `--passWithNoTests` to exit with code 0\nIn /Users/home/College/Thiran/packages/service-discovery\n  9 files checked.\n  testMatch: **/__tests__/**/*.[jt]s?(x), **/?(*.)+(spec|test).[tj]s?(x) - 0 matches\n  testPathIgnorePatterns: /node_modules/ - 9 matches\n  testRegex:  - 0 matches\nPattern:  - 0 matches\n"
+        },
+        "shared-types": {
+          "status": "PASSED",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 0,
+          "output": "\n> @thuranth/shared-types@1.0.0 test\n> jest --passWithNoTests\n\n"
+        },
+        "shared-utils": {
+          "status": "PASSED",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 0,
+          "output": "\n> @thuranth/shared-utils@1.0.0 test\n> jest --passWithNoTests\n\n"
+        },
+        "workflow-engine": {
+          "status": "FAILED",
+          "error": "Command failed: npm test\n● Validation Warning:\n\n  Unknown option \"moduleNameMapping\" with value {\"^@thuranth/(.*)$\": \"<rootDir>/../$1/src\"} was found.\n  This is probably a typing mistake. Fixing it will remove this message.\n\n  Configuration Documentation:\n  https://jestjs.io/docs/configuration\n\n● Validation Warning:\n\n  Unknown option \"moduleNameMapping\" with value {\"^@thuranth/(.*)$\": \"<rootDir>/../$1/src\"} was found.\n  This is probably a typing mistake. Fixing it will remove this message.\n\n  Configuration Documentation:\n  https://jestjs.io/docs/configuration\n\nts-jest[config] (WARN) \u001b[94mmessage\u001b[0m\u001b[90m TS151001: \u001b[0mIf you have issues related to imports, you should consider setting `esModuleInterop` to `true` in your TypeScript configuration file (usually `tsconfig.json`). See https://blogs.msdn.microsoft.com/typescript/2018/01/31/announcing-typescript-2-7/#easier-ecmascript-module-interoperability for more information.\nFAIL src/workflow-engine.test.ts\n  ● Test suite failed to run\n\n    \u001b[96msrc/workflow-engine.ts\u001b[0m:\u001b[93m3\u001b[0m:\u001b[93m41\u001b[0m - \u001b[91merror\u001b[0m\u001b[90m TS2307: \u001b[0mCannot find module '@thuranth/service-discovery' or its corresponding type declarations.\n\n    \u001b[7m3\u001b[0m import { ServiceDiscoveryService } from '@thuranth/service-discovery';\n    \u001b[7m \u001b[0m \u001b[91m                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\u001b[0m\n\nTest Suites: 1 failed, 1 total\nTests:       0 total\nSnapshots:   0 total\nTime:        1.638 s\nRan all test suites.\nnpm error Lifecycle script `test` failed with error:\nnpm error code 1\nnpm error path /Users/home/College/Thiran/packages/workflow-engine\nnpm error workspace @thuranth/workflow-engine@1.0.0\nnpm error location /Users/home/College/Thiran/packages/workflow-engine\nnpm error command failed\nnpm error command sh -c jest\n",
+          "output": "\n> @thuranth/workflow-engine@1.0.0 test\n> jest\n\n"
+        }
+      },
+      "services": {
+        "api-gateway": {
+          "status": "FAILED",
+          "error": "Command failed: npm test\nnpm error Lifecycle script `test` failed with error:\nnpm error code 1\nnpm error path /Users/home/College/Thiran/services/api-gateway\nnpm error workspace @thuranth/api-gateway@1.0.0\nnpm error location /Users/home/College/Thiran/services/api-gateway\nnpm error command failed\nnpm error command sh -c jest\n",
+          "output": "\n> @thuranth/api-gateway@1.0.0 test\n> jest\n\nNo tests found, exiting with code 1\nRun with `--passWithNoTests` to exit with code 0\nIn /Users/home/College/Thiran/services/api-gateway\n  14 files checked.\n  testMatch: /Users/home/College/Thiran/services/api-gateway/src/**/*.(test|spec).ts - 0 matches\n  testPathIgnorePatterns: /node_modules/ - 14 matches\n  testRegex:  - 0 matches\nPattern:  - 0 matches\n"
+        },
+        "audit-service": {
+          "status": "FAILED",
+          "error": "Command failed: npm test\nFAIL src/services/audit.service.spec.ts\n  ● Test suite failed to run\n\n    \u001b[96msrc/services/audit.service.spec.ts\u001b[0m:\u001b[93m4\u001b[0m:\u001b[93m29\u001b[0m - \u001b[91merror\u001b[0m\u001b[90m TS2307: \u001b[0mCannot find module '@thuranth/shared-types' or its corresponding type declarations.\n\n    \u001b[7m4\u001b[0m import { AuditAction } from '@thuranth/shared-types';\n    \u001b[7m \u001b[0m \u001b[91m                            ~~~~~~~~~~~~~~~~~~~~~~~~\u001b[0m\n\nFAIL src/services/reporting.service.spec.ts\n  ● Test suite failed to run\n\n    \u001b[96msrc/services/reporting.service.ts\u001b[0m:\u001b[93m2\u001b[0m:\u001b[93m33\u001b[0m - \u001b[91merror\u001b[0m\u001b[90m TS2307: \u001b[0mCannot find module '../../../packages/database/src' or its corresponding type declarations.\n\n    \u001b[7m2\u001b[0m import { AuditRepository } from '../../../packages/database/src';\n    \u001b[7m \u001b[0m \u001b[91m                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\u001b[0m\n    \u001b[96msrc/services/reporting.service.ts\u001b[0m:\u001b[93m3\u001b[0m:\u001b[93m75\u001b[0m - \u001b[91merror\u001b[0m\u001b[90m TS2307: \u001b[0mCannot find module '../../../packages/shared-types/src' or its corresponding type declarations.\n\n    \u001b[7m3\u001b[0m import { AuditQuery, AuditAction, ViolationType, ViolationSeverity } from '../../../packages/shared-types/src';\n    \u001b[7m \u001b[0m \u001b[91m                                                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\u001b[0m\n\nTest Suites: 2 failed, 2 total\nTests:       0 total\nSnapshots:   0 total\nTime:        3.2 s\nRan all test suites.\nnpm error Lifecycle script `test` failed with error:\nnpm error code 1\nnpm error path /Users/home/College/Thiran/services/audit-service\nnpm error workspace @thuranth/audit-service@1.0.0\nnpm error location /Users/home/College/Thiran/services/audit-service\nnpm error command failed\nnpm error command sh -c jest\n",
+          "output": "\n> @thuranth/audit-service@1.0.0 test\n> jest\n\n"
+        },
+        "blockchain-service": {
+          "status": "FAILED",
+          "error": "Command failed: npm test\n● Multiple configurations found:\n\n    * /Users/home/College/Thiran/services/blockchain-service/jest.config.js\n    * `jest` key in /Users/home/College/Thiran/services/blockchain-service/package.json\n\n  Implicit config resolution does not allow multiple configuration files.\n  Either remove unused config files or select one explicitly with `--config`.\n\n  Configuration Documentation:\n  https://jestjs.io/docs/configuration\n\nnpm error Lifecycle script `test` failed with error:\nnpm error code 1\nnpm error path /Users/home/College/Thiran/services/blockchain-service\nnpm error workspace @thuranth/blockchain-service@1.0.0\nnpm error location /Users/home/College/Thiran/services/blockchain-service\nnpm error command failed\nnpm error command sh -c jest\n",
+          "output": "\n> @thuranth/blockchain-service@1.0.0 test\n> jest\n\n"
+        },
+        "configuration-service": {
+          "status": "PASSED",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 0,
+          "output": "\n> @thuranth/configuration-service@1.0.0 test\n> jest\n\n"
+        },
+        "decision-engine": {
+          "status": "FAILED",
+          "error": "Command failed: npm test\nts-jest[config] (WARN) \u001b[94mmessage\u001b[0m\u001b[90m TS151001: \u001b[0mIf you have issues related to imports, you should consider setting `esModuleInterop` to `true` in your TypeScript configuration file (usually `tsconfig.json`). See https://blogs.msdn.microsoft.com/typescript/2018/01/31/announcing-typescript-2-7/#easier-ecmascript-module-interoperability for more information.\nts-jest[config] (WARN) \u001b[94mmessage\u001b[0m\u001b[90m TS151001: \u001b[0mIf you have issues related to imports, you should consider setting `esModuleInterop` to `true` in your TypeScript configuration file (usually `tsconfig.json`). See https://blogs.msdn.microsoft.com/typescript/2018/01/31/announcing-typescript-2-7/#easier-ecmascript-module-interoperability for more information.\nts-jest[config] (WARN) \u001b[94mmessage\u001b[0m\u001b[90m TS151001: \u001b[0mIf you have issues related to imports, you should consider setting `esModuleInterop` to `true` in your TypeScript configuration file (usually `tsconfig.json`). See https://blogs.msdn.microsoft.com/typescript/2018/01/31/announcing-typescript-2-7/#easier-ecmascript-module-interoperability for more information.\nts-jest[config] (WARN) \u001b[94mmessage\u001b[0m\u001b[90m TS151001: \u001b[0mIf you have issues related to imports, you should consider setting `esModuleInterop` to `true` in your TypeScript configuration file (usually `tsconfig.json`). See https://blogs.msdn.microsoft.com/typescript/2018/01/31/announcing-typescript-2-7/#easier-ecmascript-module-interoperability for more information.\nts-jest[config] (WARN) \u001b[94mmessage\u001b[0m\u001b[90m TS151001: \u001b[0mIf you have issues related to imports, you should consider setting `esModuleInterop` to `true` in your TypeScript configuration file (usually `tsconfig.json`). See https://blogs.msdn.microsoft.com/typescript/2018/01/31/announcing-typescript-2-7/#easier-ecmascript-module-interoperability for more information.\nts-jest[config] (WARN) \u001b[94mmessage\u001b[0m\u001b[90m TS151001: \u001b[0mIf you have issues related to imports, you should consider setting `esModuleInterop` to `true` in your TypeScript configuration file (usually `tsconfig.json`). See https://blogs.msdn.microsoft.com/typescript/2018/01/31/announcing-typescript-2-7/#easier-ecmascript-module-interoperability for more information.\nts-jest[config] (WARN) \u001b[94mmessage\u001b[0m\u001b[90m TS151001: \u001b[0mIf you have issues related to imports, you should consider setting `esModuleInterop` to `true` in your TypeScript configuration file (usually `tsconfig.json`). See https://blogs.msdn.microsoft.com/typescript/2018/01/31/announcing-typescript-2-7/#easier-ecmascript-module-interoperability for more information.\nPASS decision-engine src/constraints/capacity-constraint.test.ts (5.782 s)\nPASS decision-engine src/constraints/route-deviation-constraint.test.ts (5.975 s)\nPASS decision-engine src/constraints/trust-score-constraint.test.ts\nPASS decision-engine src/constraints/vehicle-type-profiles.test.ts (6.169 s)\nPASS decision-engine src/constraints/sla-constraint.test.ts (6.16 s)\nCannot locate a tsconfig.spec.json. Please create one at /Users/home/College/Thiran/services/decision-engine/tsconfig.spec.json\nFAIL decision-engine src/services/decision-engine.service.test.ts\n  ● Test suite failed to run\n\n    Cannot find module '@thuranth/shared-utils' from 'src/services/decision-engine.service.ts'\n\n    Require stack:\n      src/services/decision-engine.service.ts\n      src/services/decision-engine.service.test.ts\n\n      19 |   TrustScoreConstraintConfig,\n      20 | } from '../constraints';\n    > 21 | import {\n         | ^\n      22 |   recordDecisionProcessing,\n      23 |   updateActiveVehicles,\n      24 |   updatePendingDecisions,\n\n      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/resolver.js:427:11)\n      at Object.<anonymous> (src/services/decision-engine.service.ts:21:1)\n      at Object.<anonymous> (src/services/decision-engine.service.test.ts:1:1)\n\nCannot locate a tsconfig.spec.json. Please create one at /Users/home/College/Thiran/services/decision-engine/tsconfig.spec.json\nPASS decision-engine src/services/sla-safety.service.test.ts (6.567 s)\n\u001b[31m[Nest] 75300  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[31m  ERROR\u001b[39m \u001b[38;5;3m[CapacityTrackingService] \u001b[39m\u001b[31mFailed to update capacity for vehicle vehicle-1\u001b[39m\n\u001b[31m[Nest] 75300  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[31m  ERROR\u001b[39m \u001b[38;5;3m[CapacityTrackingService] \u001b[39m\u001b[31mError: Weight capacity exceeded: 55kg > 50kg\u001b[39m\nPASS decision-engine src/services/sla-risk-monitoring.service.test.ts (6.52 s)\n\u001b[31m[Nest] 75300  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[31m  ERROR\u001b[39m \u001b[38;5;3m[CapacityTrackingService] \u001b[39m\u001b[31mFailed to update capacity for vehicle vehicle-1\u001b[39m\n\u001b[31m[Nest] 75300  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[31m  ERROR\u001b[39m \u001b[38;5;3m[CapacityTrackingService] \u001b[39m\u001b[31mError: Volume capacity exceeded: 105000cm³ > 100000cm³\u001b[39m\n\u001b[31m[Nest] 75300  - \u001b[39m02/04/2026, 6:10:13 PM \u001b[31m  ERROR\u001b[39m \u001b[38;5;3m[CapacityTrackingService] \u001b[39m\u001b[31mFailed to get current capacity for vehicle vehicle-1\u001b[39m\n\u001b[31m[Nest] 75300  - \u001b[39m02/04/2026, 6:10:13 PM \u001b[31m  ERROR\u001b[39m \u001b[38;5;3m[CapacityTrackingService] \u001b[39m\u001b[31mError: Redis connection failed\u001b[39m\n\u001b[31m[Nest] 75300  - \u001b[39m02/04/2026, 6:10:13 PM \u001b[31m  ERROR\u001b[39m \u001b[38;5;3m[CapacityTrackingService] \u001b[39m\u001b[31mFailed to update capacity for vehicle vehicle-1\u001b[39m\n\u001b[31m[Nest] 75300  - \u001b[39m02/04/2026, 6:10:13 PM \u001b[31m  ERROR\u001b[39m \u001b[38;5;3m[CapacityTrackingService] \u001b[39m\u001b[31mError: Redis connection failed\u001b[39m\n\u001b[31m[Nest] 75300  - \u001b[39m02/04/2026, 6:10:14 PM \u001b[31m  ERROR\u001b[39m \u001b[38;5;3m[CapacityTrackingService] \u001b[39m\u001b[31mFailed to get current capacity for vehicle vehicle-1\u001b[39m\n\u001b[31m[Nest] 75300  - \u001b[39m02/04/2026, 6:10:14 PM \u001b[31m  ERROR\u001b[39m \u001b[38;5;3m[CapacityTrackingService] \u001b[39m\u001b[31mError: No capacity data found for vehicle vehicle-1\u001b[39m\n\u001b[31m[Nest] 75300  - \u001b[39m02/04/2026, 6:10:14 PM \u001b[31m  ERROR\u001b[39m \u001b[38;5;3m[CapacityTrackingService] \u001b[39m\u001b[31mFailed to update capacity for vehicle vehicle-1\u001b[39m\n\u001b[31m[Nest] 75300  - \u001b[39m02/04/2026, 6:10:14 PM \u001b[31m  ERROR\u001b[39m \u001b[38;5;3m[CapacityTrackingService] \u001b[39m\u001b[31mError: No capacity data found for vehicle vehicle-1\u001b[39m\nPASS decision-engine src/services/capacity-tracking.service.test.ts (7.732 s)\n\nTest Suites: 1 failed, 8 passed, 9 total\nTests:       97 passed, 97 total\nSnapshots:   0 total\nTime:        8.227 s, estimated 9 s\nRan all test suites.\nnpm error Lifecycle script `test` failed with error:\nnpm error code 1\nnpm error path /Users/home/College/Thiran/services/decision-engine\nnpm error workspace @thuranth/decision-engine@1.0.0\nnpm error location /Users/home/College/Thiran/services/decision-engine\nnpm error command failed\nnpm error command sh -c jest\n",
+          "output": "\n> @thuranth/decision-engine@1.0.0 test\n> jest\n\n\u001b[32m[Nest] 75300  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[32m    LOG\u001b[39m \u001b[38;5;3m[CapacityTrackingService] \u001b[39m\u001b[32mUpdating capacity for vehicle vehicle-1: PARCEL_PICKUP\u001b[39m\n\u001b[32m[Nest] 75300  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[32m    LOG\u001b[39m \u001b[38;5;3m[CapacityTrackingService] \u001b[39m\u001b[32mCapacity updated for vehicle vehicle-1. Weight: 20kg → 25kg, Volume: 40000cm³ → 43000cm³. Eligibility: false → true\u001b[39m\n\u001b[95m[Nest] 75301  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[95m  DEBUG\u001b[39m \u001b[38;5;3m[SLARiskMonitoringService] \u001b[39m\u001b[95mMonitoring SLA risks for 3 active vehicles\u001b[39m\n\u001b[95m[Nest] 75301  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[95m  DEBUG\u001b[39m \u001b[38;5;3m[SLARiskMonitoringService] \u001b[39m\u001b[95mRisk monitoring completed. Total assessments: 0, high risk: 0\u001b[39m\n\u001b[95m[Nest] 75301  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[95m  DEBUG\u001b[39m \u001b[38;5;3m[SLARiskMonitoringService] \u001b[39m\u001b[95mMonitoring SLA risks for 1 active vehicles\u001b[39m\n\u001b[95m[Nest] 75301  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[95m  DEBUG\u001b[39m \u001b[38;5;3m[SLARiskMonitoringService] \u001b[39m\u001b[95mRisk monitoring completed. Total assessments: 0, high risk: 0\u001b[39m\n\u001b[95m[Nest] 75301  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[95m  DEBUG\u001b[39m \u001b[38;5;3m[SLARiskMonitoringService] \u001b[39m\u001b[95mMonitoring SLA risks for 1 active vehicles\u001b[39m\n\u001b[95m[Nest] 75301  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[95m  DEBUG\u001b[39m \u001b[38;5;3m[SLARiskMonitoringService] \u001b[39m\u001b[95mRisk monitoring completed. Total assessments: 0, high risk: 0\u001b[39m\n\u001b[33m[Nest] 75301  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[33m   WARN\u001b[39m \u001b[38;5;3m[SLARiskMonitoringService] \u001b[39m\u001b[33mCreated CRITICAL SLA risk alert for parcel parcel-1 on vehicle vehicle-1. Risk: 80.0%, Time to violation: 60.0 minutes\u001b[39m\n\u001b[33m[Nest] 75301  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[33m   WARN\u001b[39m \u001b[38;5;3m[SLARiskMonitoringService] \u001b[39m\u001b[33mCreated CRITICAL SLA risk alert for parcel parcel-1 on vehicle vehicle-1. Risk: 90.0%, Time to violation: 60.0 minutes\u001b[39m\n\u001b[33m[Nest] 75301  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[33m   WARN\u001b[39m \u001b[38;5;3m[SLARiskMonitoringService] \u001b[39m\u001b[33mCreated HIGH SLA risk alert for parcel parcel-1 on vehicle vehicle-1. Risk: 70.0%, Time to violation: 60.0 minutes\u001b[39m\n\u001b[33m[Nest] 75301  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[33m   WARN\u001b[39m \u001b[38;5;3m[SLARiskMonitoringService] \u001b[39m\u001b[33mCreated MEDIUM SLA risk alert for parcel parcel-1 on vehicle vehicle-1. Risk: 50.0%, Time to violation: 60.0 minutes\u001b[39m\n\u001b[33m[Nest] 75301  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[33m   WARN\u001b[39m \u001b[38;5;3m[SLARiskMonitoringService] \u001b[39m\u001b[33mCreated LOW SLA risk alert for parcel parcel-1 on vehicle vehicle-1. Risk: 30.0%, Time to violation: 60.0 minutes\u001b[39m\n\u001b[33m[Nest] 75301  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[33m   WARN\u001b[39m \u001b[38;5;3m[SLARiskMonitoringService] \u001b[39m\u001b[33mCreated CRITICAL SLA risk alert for parcel parcel-1 on vehicle vehicle-1. Risk: 80.0%, Time to violation: 60.0 minutes\u001b[39m\n\u001b[95m[Nest] 75301  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[95m  DEBUG\u001b[39m \u001b[38;5;3m[SLARiskMonitoringService] \u001b[39m\u001b[95mTracking SLA performance for vehicle vehicle-1\u001b[39m\n\u001b[95m[Nest] 75301  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[95m  DEBUG\u001b[39m \u001b[38;5;3m[SLARiskMonitoringService] \u001b[39m\u001b[95mSLA performance tracked for vehicle vehicle-1: 50.0% compliance rate, 0 risk events\u001b[39m\n\u001b[95m[Nest] 75301  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[95m  DEBUG\u001b[39m \u001b[38;5;3m[SLARiskMonitoringService] \u001b[39m\u001b[95mTracking SLA performance for vehicle vehicle-1\u001b[39m\n\u001b[95m[Nest] 75301  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[95m  DEBUG\u001b[39m \u001b[38;5;3m[SLARiskMonitoringService] \u001b[39m\u001b[95mSLA performance tracked for vehicle vehicle-1: 100.0% compliance rate, 0 risk events\u001b[39m\n\u001b[95m[Nest] 75302  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[95m  DEBUG\u001b[39m \u001b[38;5;3m[SLASafetyService] \u001b[39m\u001b[95mChecking SLA compliance for parcel parcel-1 with vehicle vehicle-1\u001b[39m\n\u001b[33m[Nest] 75301  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[33m   WARN\u001b[39m \u001b[38;5;3m[SLARiskMonitoringService] \u001b[39m\u001b[33mCreated CRITICAL SLA risk alert for parcel parcel-1 on vehicle vehicle-1. Risk: 80.0%, Time to violation: 60.0 minutes\u001b[39m\n\u001b[95m[Nest] 75302  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[95m  DEBUG\u001b[39m \u001b[38;5;3m[SLASafetyService] \u001b[39m\u001b[95mSLA compliance check completed for parcel parcel-1: PASS (safety margin: 120.0min, risk: 0.0%)\u001b[39m\n\u001b[32m[Nest] 75301  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[32m    LOG\u001b[39m \u001b[38;5;3m[SLARiskMonitoringService] \u001b[39m\u001b[32mAlert alert_1770208812828_i0vcu47uc acknowledged by dispatcher dispatcher-1\u001b[39m\n\u001b[33m[Nest] 75301  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[33m   WARN\u001b[39m \u001b[38;5;3m[SLARiskMonitoringService] \u001b[39m\u001b[33mCreated CRITICAL SLA risk alert for parcel parcel-1 on vehicle vehicle-1. Risk: 80.0%, Time to violation: 60.0 minutes\u001b[39m\n\u001b[32m[Nest] 75301  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[32m    LOG\u001b[39m \u001b[38;5;3m[SLARiskMonitoringService] \u001b[39m\u001b[32mAlert alert_1770208812829_chfd5gux4 resolved by dispatcher dispatcher-1: Route optimized\u001b[39m\n\u001b[33m[Nest] 75301  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[33m   WARN\u001b[39m \u001b[38;5;3m[SLARiskMonitoringService] \u001b[39m\u001b[33mCreated CRITICAL SLA risk alert for parcel parcel-1 on vehicle vehicle-1. Risk: 80.0%, Time to violation: 60.0 minutes\u001b[39m\n\u001b[33m[Nest] 75301  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[33m   WARN\u001b[39m \u001b[38;5;3m[SLARiskMonitoringService] \u001b[39m\u001b[33mCreated CRITICAL SLA risk alert for parcel parcel-1 on vehicle vehicle-1. Risk: 80.0%, Time to violation: 60.0 minutes\u001b[39m\n\u001b[32m[Nest] 75301  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[32m    LOG\u001b[39m \u001b[38;5;3m[SLARiskMonitoringService] \u001b[39m\u001b[32mAlert alert_1770208812829_92mf3z6yo resolved by dispatcher dispatcher-1: Resolved\u001b[39m\n\u001b[95m[Nest] 75301  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[95m  DEBUG\u001b[39m \u001b[38;5;3m[SLARiskMonitoringService] \u001b[39m\u001b[95mMonitoring SLA risks for 1 active vehicles\u001b[39m\n\u001b[95m[Nest] 75301  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[95m  DEBUG\u001b[39m \u001b[38;5;3m[SLARiskMonitoringService] \u001b[39m\u001b[95mRisk monitoring completed. Total assessments: 0, high risk: 0\u001b[39m\n\u001b[95m[Nest] 75302  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[95m  DEBUG\u001b[39m \u001b[38;5;3m[SLASafetyService] \u001b[39m\u001b[95mChecking SLA compliance for parcel parcel-1 with vehicle vehicle-1\u001b[39m\n\u001b[95m[Nest] 75302  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[95m  DEBUG\u001b[39m \u001b[38;5;3m[SLASafetyService] \u001b[39m\u001b[95mSLA compliance check completed for parcel parcel-1: FAIL (safety margin: 10.0min, risk: 66.7%)\u001b[39m\n\u001b[95m[Nest] 75302  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[95m  DEBUG\u001b[39m \u001b[38;5;3m[SLASafetyService] \u001b[39m\u001b[95mChecking SLA compliance for parcel parcel-1 with vehicle vehicle-1\u001b[39m\n\u001b[95m[Nest] 75302  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[95m  DEBUG\u001b[39m \u001b[38;5;3m[SLASafetyService] \u001b[39m\u001b[95mChecking SLA compliance for parcel parcel-1 with vehicle vehicle-1\u001b[39m\n\u001b[95m[Nest] 75302  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[95m  DEBUG\u001b[39m \u001b[38;5;3m[SLASafetyService] \u001b[39m\u001b[95mSLA compliance check completed for parcel parcel-1: FAIL (safety margin: 45.0min, risk: 50.0%)\u001b[39m\n\u001b[95m[Nest] 75302  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[95m  DEBUG\u001b[39m \u001b[38;5;3m[SLASafetyService] \u001b[39m\u001b[95mChecking SLA compliance for parcel parcel-1 with vehicle vehicle-1\u001b[39m\n\u001b[95m[Nest] 75302  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[95m  DEBUG\u001b[39m \u001b[38;5;3m[SLASafetyService] \u001b[39m\u001b[95mSLA compliance check completed for parcel parcel-1: FAIL (safety margin: 30.0min, risk: 100.0%)\u001b[39m\n\u001b[95m[Nest] 75302  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[95m  DEBUG\u001b[39m \u001b[38;5;3m[SLASafetyService] \u001b[39m\u001b[95mAnalyzing route deviation impact for vehicle vehicle-1\u001b[39m\n\u001b[95m[Nest] 75302  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[95m  DEBUG\u001b[39m \u001b[38;5;3m[SLASafetyService] \u001b[39m\u001b[95mRoute deviation analysis completed: 5.00km, 15.0min, SLA impact: 18.0min, acceptable: true\u001b[39m\n\u001b[95m[Nest] 75302  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[95m  DEBUG\u001b[39m \u001b[38;5;3m[SLASafetyService] \u001b[39m\u001b[95mAnalyzing route deviation impact for vehicle vehicle-1\u001b[39m\n\u001b[95m[Nest] 75302  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[95m  DEBUG\u001b[39m \u001b[38;5;3m[SLASafetyService] \u001b[39m\u001b[95mRoute deviation analysis completed: 2.00km, 5.0min, SLA impact: 6.0min, acceptable: true\u001b[39m\n\u001b[95m[Nest] 75302  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[95m  DEBUG\u001b[39m \u001b[38;5;3m[SLASafetyService] \u001b[39m\u001b[95mAnalyzing route deviation impact for vehicle vehicle-1\u001b[39m\n\u001b[95m[Nest] 75302  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[95m  DEBUG\u001b[39m \u001b[38;5;3m[SLASafetyService] \u001b[39m\u001b[95mRoute deviation analysis completed: 25.00km, 60.0min, SLA impact: 72.0min, acceptable: false\u001b[39m\n\u001b[95m[Nest] 75302  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[95m  DEBUG\u001b[39m \u001b[38;5;3m[SLASafetyService] \u001b[39m\u001b[95mMaintaining safety buffer for vehicle vehicle-1 with 2 parcels\u001b[39m\n\u001b[95m[Nest] 75302  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[95m  DEBUG\u001b[39m \u001b[38;5;3m[SLASafetyService] \u001b[39m\u001b[95mSafety buffer maintenance completed. Original duration: 90min, optimized: 87min\u001b[39m\n\u001b[95m[Nest] 75302  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[95m  DEBUG\u001b[39m \u001b[38;5;3m[SLASafetyService] \u001b[39m\u001b[95mMaintaining safety buffer for vehicle vehicle-1 with 1 parcels\u001b[39m\n\u001b[95m[Nest] 75302  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[95m  DEBUG\u001b[39m \u001b[38;5;3m[SLASafetyService] \u001b[39m\u001b[95mSafety buffer maintenance completed. Original duration: 60min, optimized: 57min\u001b[39m\n\u001b[95m[Nest] 75302  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[95m  DEBUG\u001b[39m \u001b[38;5;3m[SLASafetyService] \u001b[39m\u001b[95mAssessing SLA risk for vehicle vehicle-1 with 3 parcels\u001b[39m\n\u001b[95m[Nest] 75302  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[95m  DEBUG\u001b[39m \u001b[38;5;3m[SLASafetyService] \u001b[39m\u001b[95mSLA risk assessment completed. High risk parcels: 1\u001b[39m\n\u001b[95m[Nest] 75302  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[95m  DEBUG\u001b[39m \u001b[38;5;3m[SLASafetyService] \u001b[39m\u001b[95mAssessing SLA risk for vehicle vehicle-1 with 1 parcels\u001b[39m\n\u001b[95m[Nest] 75302  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[95m  DEBUG\u001b[39m \u001b[38;5;3m[SLASafetyService] \u001b[39m\u001b[95mSLA risk assessment completed. High risk parcels: 1\u001b[39m\n\u001b[95m[Nest] 75302  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[95m  DEBUG\u001b[39m \u001b[38;5;3m[SLASafetyService] \u001b[39m\u001b[95mAssessing SLA risk for vehicle vehicle-1 with 1 parcels\u001b[39m\n\u001b[95m[Nest] 75302  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[95m  DEBUG\u001b[39m \u001b[38;5;3m[SLASafetyService] \u001b[39m\u001b[95mSLA risk assessment completed. High risk parcels: 0\u001b[39m\n\u001b[32m[Nest] 75302  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[32m    LOG\u001b[39m \u001b[38;5;3m[SLASafetyService] \u001b[39m\u001b[32mSLA safety service configuration updated\u001b[39m\n\u001b[95m[Nest] 75302  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[95m  DEBUG\u001b[39m \u001b[38;5;3m[SLASafetyService] \u001b[39m\u001b[95mChecking SLA compliance for parcel parcel-1 with vehicle vehicle-1\u001b[39m\n\u001b[95m[Nest] 75302  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[95m  DEBUG\u001b[39m \u001b[38;5;3m[SLASafetyService] \u001b[39m\u001b[95mSLA compliance check completed for parcel parcel-1: FAIL (safety margin: NaNmin, risk: NaN%)\u001b[39m\n\u001b[95m[Nest] 75302  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[95m  DEBUG\u001b[39m \u001b[38;5;3m[SLASafetyService] \u001b[39m\u001b[95mChecking SLA compliance for parcel parcel-1 with vehicle vehicle-1\u001b[39m\n\u001b[95m[Nest] 75302  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[95m  DEBUG\u001b[39m \u001b[38;5;3m[SLASafetyService] \u001b[39m\u001b[95mSLA compliance check completed for parcel parcel-1: PASS (safety margin: 107.4min, risk: 0.0%)\u001b[39m\n\u001b[95m[Nest] 75302  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[95m  DEBUG\u001b[39m \u001b[38;5;3m[SLASafetyService] \u001b[39m\u001b[95mChecking SLA compliance for parcel parcel-1 with vehicle vehicle-1\u001b[39m\n\u001b[95m[Nest] 75302  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[95m  DEBUG\u001b[39m \u001b[38;5;3m[SLASafetyService] \u001b[39m\u001b[95mSLA compliance check completed for parcel parcel-1: FAIL (safety margin: 52.4min, risk: 25.5%)\u001b[39m\n\u001b[95m[Nest] 75302  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[95m  DEBUG\u001b[39m \u001b[38;5;3m[SLASafetyService] \u001b[39m\u001b[95mChecking SLA compliance for parcel parcel-1 with vehicle vehicle-1\u001b[39m\n\u001b[95m[Nest] 75302  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[95m  DEBUG\u001b[39m \u001b[38;5;3m[SLASafetyService] \u001b[39m\u001b[95mSLA compliance check completed for parcel parcel-1: PASS (safety margin: 50.1min, risk: 0.0%)\u001b[39m\n\u001b[32m[Nest] 75300  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[32m    LOG\u001b[39m \u001b[38;5;3m[CapacityTrackingService] \u001b[39m\u001b[32mUpdating capacity for vehicle vehicle-1: PARCEL_PICKUP\u001b[39m\n\u001b[32m[Nest] 75300  - \u001b[39m02/04/2026, 6:10:12 PM \u001b[32m    LOG\u001b[39m \u001b[38;5;3m[CapacityTrackingService] \u001b[39m\u001b[32mUpdating capacity for vehicle vehicle-1: PARCEL_PICKUP\u001b[39m\n\u001b[32m[Nest] 75300  - \u001b[39m02/04/2026, 6:10:13 PM \u001b[32m    LOG\u001b[39m \u001b[38;5;3m[CapacityTrackingService] \u001b[39m\u001b[32mUpdating capacity for vehicle vehicle-1: PARCEL_DELIVERY\u001b[39m\n\u001b[32m[Nest] 75300  - \u001b[39m02/04/2026, 6:10:13 PM \u001b[32m    LOG\u001b[39m \u001b[38;5;3m[CapacityTrackingService] \u001b[39m\u001b[32mCapacity updated for vehicle vehicle-1. Weight: 30kg → 25kg, Volume: 50000cm³ → 47000cm³. Eligibility: false → true\u001b[39m\n\u001b[32m[Nest] 75300  - \u001b[39m02/04/2026, 6:10:13 PM \u001b[32m    LOG\u001b[39m \u001b[38;5;3m[CapacityTrackingService] \u001b[39m\u001b[32mUpdating capacity for vehicle vehicle-1: PARCEL_PICKUP\u001b[39m\n\u001b[32m[Nest] 75300  - \u001b[39m02/04/2026, 6:10:13 PM \u001b[32m    LOG\u001b[39m \u001b[38;5;3m[CapacityTrackingService] \u001b[39m\u001b[32mCapacity updated for vehicle vehicle-1. Weight: 20kg → 25kg, Volume: 40000cm³ → 43000cm³. Eligibility: false → true\u001b[39m\n\u001b[32m[Nest] 75300  - \u001b[39m02/04/2026, 6:10:13 PM \u001b[32m    LOG\u001b[39m \u001b[38;5;3m[CapacityTrackingService] \u001b[39m\u001b[32mUpdating capacity for vehicle vehicle-1: PARCEL_DELIVERY\u001b[39m\n\u001b[32m[Nest] 75300  - \u001b[39m02/04/2026, 6:10:13 PM \u001b[32m    LOG\u001b[39m \u001b[38;5;3m[CapacityTrackingService] \u001b[39m\u001b[32mCapacity updated for vehicle vehicle-1. Weight: 25kg → 20kg, Volume: 43000cm³ → 40000cm³. Eligibility: false → true\u001b[39m\n\u001b[32m[Nest] 75300  - \u001b[39m02/04/2026, 6:10:13 PM \u001b[32m    LOG\u001b[39m \u001b[38;5;3m[CapacityTrackingService] \u001b[39m\u001b[32mUpdating capacity for vehicle vehicle-1: MANUAL_ADJUSTMENT\u001b[39m\n\u001b[32m[Nest] 75300  - \u001b[39m02/04/2026, 6:10:13 PM \u001b[32m    LOG\u001b[39m \u001b[38;5;3m[CapacityTrackingService] \u001b[39m\u001b[32mCapacity updated for vehicle vehicle-1. Weight: 20kg → 22kg, Volume: 40000cm³ → 41000cm³. Eligibility: false → true\u001b[39m\n\u001b[32m[Nest] 75300  - \u001b[39m02/04/2026, 6:10:13 PM \u001b[32m    LOG\u001b[39m \u001b[38;5;3m[CapacityTrackingService] \u001b[39m\u001b[32mUpdating capacity for vehicle vehicle-1: PARCEL_PICKUP\u001b[39m\n\u001b[32m[Nest] 75300  - \u001b[39m02/04/2026, 6:10:14 PM \u001b[32m    LOG\u001b[39m \u001b[38;5;3m[CapacityTrackingService] \u001b[39m\u001b[32mUpdating capacity for vehicle vehicle-1: PARCEL_PICKUP\u001b[39m\n"
+        },
+        "notification-service": {
+          "status": "PASSED",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 0,
+          "output": "\n> @thuranth/notification-service@1.0.0 test\n> jest\n\n"
+        },
+        "trust-score-engine": {
+          "status": "FAILED",
+          "error": "Command failed: npm test\nts-jest[config] (WARN) \u001b[94mmessage\u001b[0m\u001b[90m TS151001: \u001b[0mIf you have issues related to imports, you should consider setting `esModuleInterop` to `true` in your TypeScript configuration file (usually `tsconfig.json`). See https://blogs.msdn.microsoft.com/typescript/2018/01/31/announcing-typescript-2-7/#easier-ecmascript-module-interoperability for more information.\nFAIL trust-score-engine src/services/trust-score-engine.service.test.ts\n  ● Test suite failed to run\n\n    Jest encountered an unexpected token\n\n    Jest failed to parse a file. This happens e.g. when your code or its dependencies use non-standard JavaScript syntax, or when Jest is not configured to support such syntax.\n\n    Out of the box Jest supports Babel, which will be used to transform your files into valid JS based on your Babel configuration.\n\n    By default \"node_modules\" folder is ignored by transformers.\n\n    Here's what you can do:\n     • If you are trying to use ECMAScript Modules, see https://jestjs.io/docs/ecmascript-modules for how to enable it.\n     • If you are trying to use TypeScript, see https://jestjs.io/docs/getting-started#using-typescript\n     • To have some of your \"node_modules\" files transformed, you can specify a custom \"transformIgnorePatterns\" in your config.\n     • If you need a custom transformation specify a \"transform\" option in your config.\n     • If you simply want to mock your non-JS modules (e.g. binary assets) you can stub them out with the \"moduleNameMapper\" config option.\n\n    You'll find more details and examples of these config options in the docs:\n    https://jestjs.io/docs/configuration\n    For information about custom transformations, see:\n    https://jestjs.io/docs/code-transformation\n\n    Details:\n\n    /Users/home/College/Thiran/packages/database/src/database.js:1\n    ({\"Object.<anonymous>\":function(module,exports,require,__dirname,__filename,jest){import { __awaiter } from \"tslib\";\n                                                                                      ^^^^^^\n\n    SyntaxError: Cannot use import statement outside a module\n\n    > 1 | export * from './database';\n        | ^\n      2 | export * from './entities';\n      3 | export * from './repositories';\n\n      at Runtime.createScriptFromCode (../../node_modules/jest-runtime/build/index.js:1505:14)\n      at Object.<anonymous> (../../packages/database/src/index.ts:1:1)\n      at Object.<anonymous> (src/services/trust-score-engine.service.ts:12:1)\n      at Object.<anonymous> (src/services/trust-score-engine.service.test.ts:2:1)\n\nTest Suites: 1 failed, 1 total\nTests:       0 total\nSnapshots:   0 total\nTime:        1.254 s\nRan all test suites.\nnpm error Lifecycle script `test` failed with error:\nnpm error code 1\nnpm error path /Users/home/College/Thiran/services/trust-score-engine\nnpm error workspace @thuranth/trust-score-engine@1.0.0\nnpm error location /Users/home/College/Thiran/services/trust-score-engine\nnpm error command failed\nnpm error command sh -c jest\n",
+          "output": "\n> @thuranth/trust-score-engine@1.0.0 test\n> jest\n\n"
+        }
+      },
+      "apps": {
+        "dispatcher-web": {
+          "status": "FAILED",
+          "error": "Command failed: npm test\nnpm error Lifecycle script `test` failed with error:\nnpm error code 1\nnpm error path /Users/home/College/Thiran/apps/dispatcher-web\nnpm error workspace @thuranth/dispatcher-web@1.0.0\nnpm error location /Users/home/College/Thiran/apps/dispatcher-web\nnpm error command failed\nnpm error command sh -c jest\n",
+          "output": "\n> @thuranth/dispatcher-web@1.0.0 test\n> jest\n\nNo tests found, exiting with code 1\nRun with `--passWithNoTests` to exit with code 0\nIn /Users/home/College/Thiran/apps/dispatcher-web\n  35 files checked.\n  testMatch: /Users/home/College/Thiran/apps/dispatcher-web/src/**/__tests__/**/*.{js,jsx,ts,tsx}, /Users/home/College/Thiran/apps/dispatcher-web/src/**/*.(test|spec).{js,jsx,ts,tsx} - 0 matches\n  testPathIgnorePatterns: /node_modules/ - 35 matches\n  testRegex:  - 0 matches\nPattern:  - 0 matches\n"
+        },
+        "driver-mobile": {
+          "status": "PASSED",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 0,
+          "output": "\n> @thuranth/driver-mobile@1.0.0 test\n> jest\n\n"
+        }
+      },
+      "summary": {
+        "total": 14,
+        "passed": 0,
+        "failed": 8,
+        "skipped": 0
+      }
+    },
+    "integration": {
+      "tests": [
+        {
+          "name": "Database Connection and Schema Validation",
+          "status": "PASSED",
+          "timestamp": "2026-02-04T12:58:14.296Z"
+        },
+        {
+          "name": "Service Discovery and Communication",
+          "status": "PASSED",
+          "timestamp": "2026-02-04T12:58:14.298Z"
+        },
+        {
+          "name": "Decision Engine Service Integration",
+          "status": "PASSED",
+          "timestamp": "2026-02-04T12:58:14.299Z"
+        },
+        {
+          "name": "Trust Score Engine Integration",
+          "status": "PASSED",
+          "timestamp": "2026-02-04T12:58:14.299Z"
+        },
+        {
+          "name": "Blockchain Service Integration",
+          "status": "PASSED",
+          "timestamp": "2026-02-04T12:58:14.300Z"
+        },
+        {
+          "name": "Frontend Applications Integration",
+          "status": "PASSED",
+          "timestamp": "2026-02-04T12:58:14.300Z"
+        },
+        {
+          "name": "Configuration Service Integration",
+          "status": "PASSED",
+          "timestamp": "2026-02-04T12:58:14.300Z"
+        },
+        {
+          "name": "Audit Service Integration",
+          "status": "PASSED",
+          "timestamp": "2026-02-04T12:58:14.300Z"
+        },
+        {
+          "name": "Notification Service Integration",
+          "status": "PASSED",
+          "timestamp": "2026-02-04T12:58:14.301Z"
+        },
+        {
+          "name": "Docker Configuration Integration",
+          "status": "PASSED",
+          "timestamp": "2026-02-04T12:58:14.301Z"
+        },
+        {
+          "name": "Monitoring Configuration Integration",
+          "status": "PASSED",
+          "timestamp": "2026-02-04T12:58:14.301Z"
+        },
+        {
+          "name": "Package Dependencies Integration",
+          "status": "PASSED",
+          "timestamp": "2026-02-04T12:58:14.301Z"
+        }
+      ],
+      "summary": {
+        "total": 12,
+        "passed": 12,
+        "failed": 0
+      }
+    },
+    "load-test": {
+      "tests": [
+        {
+          "name": "Decision Engine Performance Under Load",
+          "status": "PASSED",
+          "duration": 0,
+          "timestamp": "2026-02-04T12:42:39.189Z"
+        },
+        {
+          "name": "Database Repository Performance Under Load",
+          "status": "PASSED",
+          "duration": 1,
+          "timestamp": "2026-02-04T12:42:39.191Z"
+        },
+        {
+          "name": "Real-time Communication Performance Under Load",
+          "status": "PASSED",
+          "duration": 0,
+          "timestamp": "2026-02-04T12:42:39.192Z"
+        },
+        {
+          "name": "Trust Score Calculation Performance Under Load",
+          "status": "PASSED",
+          "duration": 9,
+          "timestamp": "2026-02-04T12:42:39.201Z"
+        },
+        {
+          "name": "Blockchain Transaction Performance Under Load",
+          "status": "PASSED",
+          "duration": 0,
+          "timestamp": "2026-02-04T12:42:39.201Z"
+        },
+        {
+          "name": "API Gateway Performance Under Load",
+          "status": "PASSED",
+          "duration": 4,
+          "timestamp": "2026-02-04T12:42:39.207Z"
+        },
+        {
+          "name": "Configuration Service Performance Under Load",
+          "status": "PASSED",
+          "duration": 0,
+          "timestamp": "2026-02-04T12:42:39.207Z"
+        }
+      ],
+      "summary": {
+        "total": 7,
+        "passed": 7,
+        "failed": 0
+      }
+    },
+    "blockchain-validation": {
+      "tests": [
+        {
+          "name": "Hyperledger Fabric Network Configuration",
+          "status": "PASSED",
+          "timestamp": "2026-02-04T12:43:46.382Z"
+        },
+        {
+          "name": "Chaincode Implementation Validation",
+          "status": "PASSED",
+          "timestamp": "2026-02-04T12:43:46.489Z"
+        },
+        {
+          "name": "Smart Contract Functions Validation",
+          "status": "PASSED",
+          "timestamp": "2026-02-04T12:43:46.489Z"
+        },
+        {
+          "name": "Blockchain Network Scripts Validation",
+          "status": "PASSED",
+          "timestamp": "2026-02-04T12:43:46.490Z"
+        },
+        {
+          "name": "Docker Compose Configuration Validation",
+          "status": "PASSED",
+          "timestamp": "2026-02-04T12:43:46.491Z"
+        },
+        {
+          "name": "Connection Profile Validation",
+          "status": "FAILED",
+          "error": "Connection profile missing orderers",
+          "timestamp": "2026-02-04T12:43:46.492Z"
+        },
+        {
+          "name": "Blockchain Service Integration Validation",
+          "status": "PASSED",
+          "timestamp": "2026-02-04T12:43:46.493Z"
+        },
+        {
+          "name": "Custody Transfer Event Structure Validation",
+          "status": "PASSED",
+          "timestamp": "2026-02-04T12:43:46.493Z"
+        },
+        {
+          "name": "Decision Audit Event Structure Validation",
+          "status": "PASSED",
+          "timestamp": "2026-02-04T12:43:46.493Z"
+        },
+        {
+          "name": "Blockchain Performance Simulation",
+          "status": "PASSED",
+          "timestamp": "2026-02-04T12:43:46.493Z"
+        }
+      ],
+      "summary": {
+        "total": 10,
+        "passed": 9,
+        "failed": 1
+      }
+    },
+    "e2e-test": {
+      "workflows": [
+        {
+          "name": "Complete Consolidation Decision Workflow",
+          "status": "PASSED",
+          "duration": 2,
+          "timestamp": "2026-02-04T12:58:02.956Z"
+        },
+        {
+          "name": "Custody Transfer End-to-End Flow",
+          "status": "PASSED",
+          "duration": 1,
+          "timestamp": "2026-02-04T12:58:02.957Z"
+        },
+        {
+          "name": "Real-time Communication Under Load",
+          "status": "PASSED",
+          "duration": 0,
+          "timestamp": "2026-02-04T12:58:02.957Z"
+        },
+        {
+          "name": "Offline/Online Synchronization",
+          "status": "PASSED",
+          "duration": 1,
+          "timestamp": "2026-02-04T12:58:02.958Z"
+        },
+        {
+          "name": "Audit Trail Completeness",
+          "status": "PASSED",
+          "duration": 0,
+          "timestamp": "2026-02-04T12:58:02.958Z"
+        },
+        {
+          "name": "System Performance Under Load",
+          "status": "FAILED",
+          "error": "Response time success rate too low: 65.0%",
+          "timestamp": "2026-02-04T12:58:02.958Z"
+        }
+      ],
+      "summary": {
+        "total": 6,
+        "passed": 5,
+        "failed": 1
+      }
+    }
+  }
+}
