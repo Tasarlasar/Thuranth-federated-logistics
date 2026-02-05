@@ -1,11 +1,13 @@
 import axios from 'axios';
 import { ConsolidationDecision, DecisionType } from '@thuranth/shared-types';
-
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001/api';
+import { API_BASE_URL } from '../config/api';
 
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
   timeout: 10000,
+  headers: {
+    'Content-Type': 'application/json',
+  },
 });
 
 // Add auth token to requests
@@ -14,13 +16,22 @@ apiClient.interceptors.request.use((config) => {
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
+  
+  // Log API calls for debugging
+  console.log(`🔗 API Call: ${config.method?.toUpperCase()} ${config.baseURL}${config.url}`);
+  
   return config;
 });
 
-// Handle auth errors
+// Handle auth errors and API responses
 apiClient.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    console.log(`✅ API Success: ${response.config.method?.toUpperCase()} ${response.config.url}`, response.status);
+    return response;
+  },
   (error) => {
+    console.error(`❌ API Error: ${error.config?.method?.toUpperCase()} ${error.config?.url}`, error.response?.status, error.message);
+    
     if (error.response?.status === 401) {
       localStorage.removeItem('auth_token');
       window.location.href = '/login';

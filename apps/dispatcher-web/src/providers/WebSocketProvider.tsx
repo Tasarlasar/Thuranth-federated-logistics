@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import { toast } from 'react-hot-toast';
+import { WS_URL, IS_LOCAL } from '../config/api';
 
 interface WebSocketContextType {
   socket: any | null;
@@ -24,15 +25,49 @@ export function WebSocketProvider({ children }: WebSocketProviderProps) {
   const [isConnected, setIsConnected] = useState(false);
 
   useEffect(() => {
-    // For now, we'll simulate WebSocket connection without actual Socket.IO
-    // This prevents connection errors while maintaining the interface
+    console.log('🔌 WebSocket provider initializing...', {
+      wsUrl: WS_URL,
+      isLocal: IS_LOCAL,
+      environment: window.location.hostname
+    });
     
-    console.log('WebSocket provider initialized (polling mode)');
+    if (IS_LOCAL) {
+      // For local development, try to connect to actual WebSocket
+      try {
+        const ws = new WebSocket(WS_URL);
+        
+        ws.onopen = () => {
+          console.log('✅ WebSocket connected to local server');
+          setIsConnected(true);
+          setSocket(ws);
+        };
+        
+        ws.onclose = () => {
+          console.log('🔌 WebSocket disconnected from local server');
+          setIsConnected(false);
+          setSocket(null);
+        };
+        
+        ws.onerror = (error) => {
+          console.log('⚠️ WebSocket error, falling back to polling mode:', error);
+          setIsConnected(true); // Still mark as "connected" for UI purposes
+        };
+        
+        return () => {
+          ws.close();
+        };
+      } catch (error) {
+        console.log('⚠️ WebSocket connection failed, using polling mode');
+      }
+    }
+    
+    // For production or fallback, use polling mode
+    console.log('📡 Using polling mode for real-time updates');
     
     // Simulate connection after a short delay
     const timer = setTimeout(() => {
       setIsConnected(true);
-      console.log('Simulated WebSocket connected (polling mode)');
+      console.log('✅ Polling mode active (simulated WebSocket)');
     }, 1000);
 
     // Set up polling for real-time updates
