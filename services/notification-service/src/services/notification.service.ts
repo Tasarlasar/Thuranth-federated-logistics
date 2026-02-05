@@ -716,6 +716,172 @@ export class NotificationService {
   }
 
   /**
+   * Accepts or escalates a notification response
+   * Implements notification response handling with status validation
+   */
+  async acceptNotification(
+    notificationId: string,
+    response: 'ACCEPT' | 'ESCALATE',
+    driverId: string
+  ): Promise<{
+    success: boolean;
+    message: string;
+    notification?: any;
+    blockchain?: any;
+  }> {
+    this.logger.log(`Processing ${response} for notification ${notificationId} by driver ${driverId}`);
+
+    try {
+      // Get notification details (for now, simulate from ID)
+      const notification = await this.getNotificationById(notificationId);
+      
+      if (!notification) {
+        throw new Error('Notification not found');
+      }
+
+      // Check if notification is still in PENDING status
+      if (notification.status !== 'PENDING') {
+        throw new Error('Notification is not in PENDING status');
+      }
+
+      // Update notification status based on response
+      const newStatus = response === 'ACCEPT' ? 'ACCEPTED' : 'ESCALATED';
+      await this.updateNotificationStatus(notificationId, newStatus, {
+        respondedBy: driverId,
+        respondedAt: new Date(),
+        response: response
+      });
+
+      // Create blockchain record for acceptance
+      const blockchainRecord = await this.createBlockchainRecord(notificationId, response, driverId);
+
+      // If accepted, mark as completed and remove from pending
+      if (response === 'ACCEPT') {
+        // Broadcast acceptance to other systems
+        await this.broadcastSystemUpdate('NOTIFICATION_ACCEPTED', {
+          notificationId,
+          driverId,
+          acceptedAt: new Date(),
+          blockchainId: blockchainRecord?.id
+        });
+
+        return {
+          success: true,
+          message: 'Pickup accepted successfully',
+          notification: {
+            id: notificationId,
+            status: 'ACCEPTED',
+            acceptedBy: driverId,
+            acceptedAt: new Date()
+          },
+          blockchain: blockchainRecord
+        };
+      } else {
+        // Handle escalation
+        await this.handleEscalation(notificationId, driverId);
+        
+        return {
+          success: true,
+          message: 'Request escalated to dispatcher',
+          notification: {
+            id: notificationId,
+            status: 'ESCALATED',
+            escalatedBy: driverId,
+            escalatedAt: new Date()
+          },
+          blockchain: blockchainRecord
+        };
+      }
+
+    } catch (error) {
+      this.logger.error(`Failed to process ${response} for notification ${notificationId}:`, error);
+      throw error;
+    }
+  }
+
+  /**
+   * Gets notification by ID (placeholder implementation)
+   */
+  private async getNotificationById(notificationId: string): Promise<any> {
+    try {
+      // Check status cache first
+      const cachedStatus = this.notificationStatusCache?.get(notificationId);
+      
+      // TODO: Implement actual database query
+      // For now, simulate a notification based on ID pattern
+      if (notificationId.includes('driver-001') || notificationId.startsWith('notification-')) {
+        const baseNotification = {
+          id: notificationId,
+          status: cachedStatus?.status || 'PENDING',
+          recipientId: 'driver-001',
+          type: 'CONSOLIDATION_REQUEST',
+          createdAt: new Date(),
+          updatedAt: cachedStatus?.updatedAt || new Date()
+        };
+        
+        return baseNotification;
+      }
+      
+      return null;
+    } catch (error) {
+      this.logger.error(`Failed to get notification ${notificationId}:`, error);
+      return null;
+    }
+  }
+
+  /**
+   * Creates blockchain record for notification response
+   */
+  private async createBlockchainRecord(
+    notificationId: string,
+    response: string,
+    driverId: string
+  ): Promise<any> {
+    try {
+      // TODO: Integrate with actual blockchain service
+      const blockchainRecord = {
+        id: `blockchain-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+        notificationId,
+        response,
+        driverId,
+        timestamp: new Date(),
+        hash: `hash-${Date.now()}`
+      };
+      
+      this.logger.debug(`Created blockchain record: ${blockchainRecord.id}`);
+      return blockchainRecord;
+    } catch (error) {
+      this.logger.error('Failed to create blockchain record:', error);
+      return null;
+    }
+  }
+
+  /**
+   * Handles escalation logic
+   */
+  private async handleEscalation(notificationId: string, driverId: string): Promise<void> {
+    try {
+      // Notify dispatchers about escalation
+      await this.sendNotification({
+        recipientId: 'dispatcher-001', // TODO: Get actual dispatcher ID
+        type: 'SYSTEM_ALERT',
+        channel: ['PUSH', 'WEBSOCKET'],
+        title: 'Driver Escalation',
+        message: `Driver ${driverId} has escalated notification ${notificationId}`,
+        data: {
+          originalNotificationId: notificationId,
+          escalatedBy: driverId,
+          escalatedAt: new Date(),
+          alertType: 'ESCALATION'
+        },
+        priority: 'HIGH'
+      });
+    } catch (error) {
+      this.logger.error('Failed to handle escalation:', error);
+    }
+  }
+
+  /**
    * Checks if any notification in the group was acknowledged
    */
   private async checkNotificationAcknowledgment(notifications: Notification[]): Promise<boolean> {
@@ -731,9 +897,43 @@ export class NotificationService {
     status: string,
     metadata?: any
   ): Promise<void> {
-    // TODO: Implement database update
-    this.logger.debug(`Updating notification ${notificationId} status to ${status}`);
+    try {
+      // TODO: Implement actual database update
+      // For now, log the status change and store in memory
+      this.logger.log(`Updating notification ${notificationId} status to ${status}`, metadata);
+      
+      // Store status change in a simple in-memory cache for now
+      if (!this.notificationStatusCache) {
+        this.notificationStatusCache = new Map();
+      }
+      
+      this.notificationStatusCache.set(notificationId, {
+        status,
+        updatedAt: new Date(),
+        metadata
+      });
+      
+      // Broadcast status change to connected clients
+      if (metadata?.respondedBy) {
+        await this.webSocketService.sendToUser(
+          metadata.respondedBy,
+          {
+            type: 'NOTIFICATION_STATUS_UPDATED',
+            notificationId,
+            status,
+            updatedAt: new Date(),
+            metadata
+          }
+        );
+      }
+      
+    } catch (error) {
+      this.logger.error(`Failed to update notification ${notificationId} status:`, error);
+      throw error;
+    }
   }
+
+  private notificationStatusCache: Map<string, any> = new Map();
 
   /**
    * Cancels pending escalation

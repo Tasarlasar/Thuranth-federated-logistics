@@ -11,7 +11,7 @@ app.use(express.json());
 app.get('/api/v1/notifications', async (req, res) => {
   try {
     const { driverId, status } = req.query;
-    const apiUrl = `http://localhost:3001/api/v1/notifications?driverId=${driverId}&status=${status}`;
+    const apiUrl = `http://localhost:3001/api/v1/notifications?driverId=${driverId}${status ? `&status=${status}` : ''}`;
     
     const fetch = (await import('node-fetch')).default;
     const response = await fetch(apiUrl);
@@ -21,6 +21,102 @@ app.get('/api/v1/notifications', async (req, res) => {
   } catch (error) {
     console.error('Proxy error:', error);
     res.status(500).json({ error: 'Failed to fetch notifications' });
+  }
+});
+
+// API proxy for driver login
+app.post('/api/driver/login', async (req, res) => {
+  try {
+    const apiUrl = 'http://localhost:3001/api/driver/login';
+    
+    const fetch = (await import('node-fetch')).default;
+    const response = await fetch(apiUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(req.body)
+    });
+    const data = await response.json();
+    
+    res.json(data);
+  } catch (error) {
+    console.error('Proxy error:', error);
+    res.status(500).json({ error: 'Failed to login' });
+  }
+});
+
+// API proxy for driver profile
+app.get('/api/driver/profile/:driverId', async (req, res) => {
+  try {
+    const { driverId } = req.params;
+    const apiUrl = `http://localhost:3001/api/driver/profile/${driverId}`;
+    
+    const fetch = (await import('node-fetch')).default;
+    const response = await fetch(apiUrl);
+    const data = await response.json();
+    
+    res.json(data);
+  } catch (error) {
+    console.error('Proxy error:', error);
+    res.status(500).json({ error: 'Failed to fetch profile' });
+  }
+});
+
+// API proxy for driver status
+app.get('/api/driver/:driverId/status', async (req, res) => {
+  try {
+    const { driverId } = req.params;
+    const apiUrl = `http://localhost:3001/api/driver/${driverId}/status`;
+    
+    const fetch = (await import('node-fetch')).default;
+    const response = await fetch(apiUrl);
+    const data = await response.json();
+    
+    res.json(data);
+  } catch (error) {
+    console.error('Proxy error:', error);
+    res.status(500).json({ error: 'Failed to fetch status' });
+  }
+});
+
+// API proxy for updating driver status
+app.post('/api/driver/:driverId/status', async (req, res) => {
+  try {
+    const { driverId } = req.params;
+    const apiUrl = `http://localhost:3001/api/driver/${driverId}/status`;
+    
+    const fetch = (await import('node-fetch')).default;
+    const response = await fetch(apiUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(req.body)
+    });
+    const data = await response.json();
+    
+    res.json(data);
+  } catch (error) {
+    console.error('Proxy error:', error);
+    res.status(500).json({ error: 'Failed to update status' });
+  }
+});
+
+// API proxy for notification responses
+app.post('/api/v1/notifications/:notificationId/accept', async (req, res) => {
+  try {
+    const { notificationId } = req.params;
+    const apiUrl = `http://localhost:3001/api/v1/notifications/${notificationId}/accept`;
+    
+    const fetch = (await import('node-fetch')).default;
+    const response = await fetch(apiUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(req.body)
+    });
+    const data = await response.json();
+    
+    res.json(data);
+  } catch (error) {
+    console.error('Proxy error:', error);
+    res.status(500).json({ error: 'Failed to respond to notification' });
   }
 });
 
@@ -62,6 +158,43 @@ app.post('/api/v1/drivers/:driverId/notifications/:notificationId/respond', asyn
   } catch (error) {
     console.error('Proxy error:', error);
     res.status(500).json({ error: 'Failed to respond to notification' });
+  }
+});
+
+// API proxy for warehouse parcels
+app.get('/api/warehouse/parcels', async (req, res) => {
+  try {
+    const apiUrl = 'http://localhost:3001/api/warehouse/parcels';
+    
+    const fetch = (await import('node-fetch')).default;
+    const response = await fetch(apiUrl);
+    const data = await response.json();
+    
+    res.json(data);
+  } catch (error) {
+    console.error('Proxy error:', error);
+    res.status(500).json({ error: 'Failed to fetch parcels' });
+  }
+});
+
+// API proxy for parcel assignment
+app.post('/api/warehouse/parcels/:id/assign', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const apiUrl = `http://localhost:3001/api/warehouse/parcels/${id}/assign`;
+    
+    const fetch = (await import('node-fetch')).default;
+    const response = await fetch(apiUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(req.body)
+    });
+    const data = await response.json();
+    
+    res.json(data);
+  } catch (error) {
+    console.error('Proxy error:', error);
+    res.status(500).json({ error: 'Failed to assign parcel' });
   }
 });
 
@@ -120,7 +253,7 @@ app.get('/', (req, res) => {
 
         function DriverApp() {
             const [notifications, setNotifications] = useState([]);
-            const [driverId] = useState('driver-001');
+            const [driverId] = useState('ext-driver-demo');
             const [loading, setLoading] = useState(true);
             const [error, setError] = useState(null);
 
@@ -133,22 +266,63 @@ app.get('/', (req, res) => {
             const fetchNotifications = async () => {
                 try {
                     console.log('Fetching notifications for driver:', driverId);
-                    const response = await fetch(\`/api/v1/notifications?driverId=\${driverId}&status=SENT\`);
+                    
+                    // Fetch available parcels from warehouse instead of notifications
+                    const response = await fetch('/api/warehouse/parcels');
                     
                     if (!response.ok) {
-                        throw new Error(\`HTTP \${response.status}: \${response.statusText}\`);
+                        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
                     }
                     
                     const data = await response.json();
-                    console.log('Received notifications:', data);
+                    console.log('Received warehouse parcels:', data);
                     
-                    // Filter for both assistance requests and pickup availability
-                    const relevantNotifications = (data.notifications || []).filter(n => 
-                        n.type === 'ASSISTANCE_REQUEST' || n.type === 'PICKUP_AVAILABILITY'
-                    );
+                    // Convert available parcels to notifications format
+                    const availableParcels = (data.parcels || [])
+                        .filter(parcel => parcel.status === 'AVAILABLE_FOR_LAST_MILE' || parcel.status === 'AVAILABLE')
+                        .map(parcel => ({
+                            id: \`parcel-\${parcel.id}\`,
+                            parcelId: parcel.id,
+                            trackingNumber: parcel.trackingNumber,
+                            type: 'PICKUP_AVAILABLE',
+                            createdAt: parcel.createdAt || new Date().toISOString(),
+                            data: {
+                                parcel: {
+                                    trackingNumber: parcel.trackingNumber,
+                                    deliveryLocation: {
+                                        address: parcel.deliveryZone || 'Delivery Zone'
+                                    },
+                                    recipient: {
+                                        name: 'Customer'
+                                    },
+                                    sender: {
+                                        name: 'Warehouse'
+                                    }
+                                },
+                                warehouseLocation: {
+                                    address: 'Main Distribution Center, Bangalore'
+                                },
+                                deliveryZone: parcel.deliveryZone || 'Zone A',
+                                estimatedDistance: 5.2,
+                                estimatedTime: 25,
+                                vehicleRequirement: '4W',
+                                payoutEstimate: 45,
+                                parcelCategory: parcel.sizeCategory || 'MEDIUM',
+                                specialHandling: parcel.specialHandling || {},
+                                algorithmScore: 85,
+                                scoreBreakdown: {
+                                    distance_score: 90,
+                                    capacity_score: 85,
+                                    trust_score: 92,
+                                    zone_familiarity_score: 80,
+                                    sla_feasibility_score: 88
+                                },
+                                matchRank: 1
+                            }
+                        }));
                     
-                    console.log('Filtered notifications:', relevantNotifications);
-                    setNotifications(relevantNotifications);
+                    console.log('Converted to notifications:', availableParcels);
+                    setNotifications(availableParcels);
                     setLoading(false);
                     setError(null);
                 } catch (err) {
@@ -160,38 +334,41 @@ app.get('/', (req, res) => {
 
             const handleResponse = async (notificationId, response, notification) => {
                 try {
-                    let apiUrl;
-                    let requestBody;
-
-                    if (notification.type === 'PICKUP_AVAILABILITY') {
-                        // Handle pickup availability acceptance
-                        apiUrl = \`/api/v1/drivers/\${driverId}/pickup/\${notification.parcelId}/accept\`;
-                        requestBody = {
+                    console.log('Handling response:', response, 'for notification:', notification);
+                    
+                    if (response === 'ACCEPT') {
+                        // Use warehouse parcel assignment API
+                        const apiUrl = \`/api/warehouse/parcels/\${notification.parcelId}/assign\`;
+                        const requestBody = {
+                            driverId: driverId,
+                            driverName: 'Demo External Driver',
                             location: { latitude: 12.9716, longitude: 77.5946 }
                         };
-                    } else {
-                        // Handle regular assistance requests
-                        apiUrl = \`/api/v1/drivers/\${driverId}/notifications/\${notificationId}/respond\`;
-                        requestBody = { 
-                            response: response,
-                            location: { latitude: 12.9716, longitude: 77.5946 }
-                        };
-                    }
 
-                    const res = await fetch(apiUrl, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(requestBody)
-                    });
+                        console.log('Assigning parcel via:', apiUrl, requestBody);
 
-                    if (res.ok) {
-                        fetchNotifications();
+                        const res = await fetch(apiUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(requestBody)
+                        });
+
+                        const responseData = await res.json();
+                        console.log('Assignment response:', responseData);
+
+                        if (res.ok && responseData.success) {
+                            alert('✅ Parcel accepted successfully! You can now proceed to collect it.');
+                            fetchNotifications(); // Refresh to remove accepted parcel
+                        } else {
+                            throw new Error(responseData.error || 'Failed to accept parcel');
+                        }
                     } else {
-                        throw new Error('Failed to respond');
+                        // Handle escalation
+                        alert('📞 Request escalated to dispatcher. They will contact you shortly.');
                     }
                 } catch (err) {
                     console.error('Failed to respond to notification:', err);
-                    setError('Failed to respond to notification');
+                    alert(\`Failed to \${response.toLowerCase()} request: \${err.message}\`);
                 }
             };
 

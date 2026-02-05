@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demo External Partner - Package Notification Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 1000px; margin: 0 auto; padding: 20px; }
+        .test-section { background: #f5f5f5; padding: 15px; margin: 10px 0; border-radius: 8px; }
+        .success { background: #d4edda; border: 1px solid #c3e6cb; color: #155724; }
+        .error { background: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; }
+        .info { background: #d1ecf1; border: 1px solid #bee5eb; color: #0c5460; }
+        .warning { background: #fff3cd; border: 1px solid #ffeaa7; color: #856404; }
+        button { background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin: 5px; }
+        button:hover { background: #0056b3; }
+        button.external { background: #17a2b8; }
+        button.external:hover { background: #138496; }
+        button.success { background: #28a745; }
+        button.success:hover { background: #218838; }
+        pre { background: #f8f9fa; padding: 10px; border-radius: 5px; overflow-x: auto; font-size: 12px; }
+        .status { font-weight: bold; margin: 10px 0; }
+        .demo-flow { background: #e7f3ff; border: 2px solid #007bff; padding: 20px; border-radius: 10px; margin: 20px 0; }
+        .step { background: white; padding: 10px; margin: 10px 0; border-radius: 5px; border-left: 4px solid #007bff; }
+    </style>
+</head>
+<body>
+    <h1>🚚 Demo External Partner - Package Notification Test</h1>
+    
+    <div class="demo-flow">
+        <h2>📋 Complete Demo Flow</h2>
+        <p><strong>Objective:</strong> Test the complete package notification flow for an external partner driver that appears in the dispatcher dashboard.</p>
+        
+        <div class="step">
+            <h4>Step 1: Login as Demo External Partner</h4>
+            <p>Use the demo credentials to login as an external partner driver.</p>
+            <button class="external" onclick="window.open('http://localhost:19007', '_blank')">Open Driver Mobile App</button>
+            <p><strong>Demo Credentials:</strong></p>
+            <ul>
+                <li>Email: <code>demo@external.com</code></li>
+                <li>Password: <code>demo123</code></li>
+                <li>Type: External Partner (will appear as external in dispatcher dashboard)</li>
+            </ul>
+        </div>
+        
+        <div class="step">
+            <h4>Step 2: Verify Driver Status</h4>
+            <p>Check that the demo driver is properly registered and available for notifications.</p>
+            <button onclick="checkDriverStatus()">Check Driver Status</button>
+            <div id="driver-status-result"></div>
+        </div>
+        
+        <div class="step">
+            <h4>Step 3: Trigger Test Package Notification</h4>
+            <p>Create a test package and send notification to the demo external partner.</p>
+            <button class="success" onclick="triggerTestNotification()">Trigger Package Notification</button>
+            <div id="notification-result"></div>
+        </div>
+        
+        <div class="step">
+            <h4>Step 4: Check Dispatcher Dashboard</h4>
+            <p>Verify that the external partner appears in the dispatcher dashboard.</p>
+            <button onclick="window.open('http://localhost:3000', '_blank')">Open Dispatcher Dashboard</button>
+            <p><em>The demo external partner should appear as an external driver in the fleet management section.</em></p>
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h3>🧪 Test 1: Verify Demo Driver Registration</h3>
+        <button onclick="testDemoDriverExists()">Check Demo Driver</button>
+        <div id="demo-driver-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>🧪 Test 2: Test Login Endpoint</h3>
+        <button onclick="testDemoLogin()">Test Demo Login</button>
+        <div id="demo-login-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>🧪 Test 3: List All Drivers (Internal vs External)</h3>
+        <button onclick="listAllDrivers()">List All Drivers</button>
+        <div id="drivers-list-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>🧪 Test 4: Check Notification System</h3>
+        <button onclick="checkNotificationSystem()">Check Notifications</button>
+        <div id="notification-system-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>🚀 Quick Actions</h3>
+        <button onclick="window.open('http://localhost:19007', '_blank')">Driver Mobile App</button>
+        <button onclick="window.open('http://localhost:3000', '_blank')">Dispatcher Dashboard</button>
+        <button onclick="window.open('http://localhost:3001', '_blank')">API Documentation</button>
+        <button onclick="clearAllTestData()">Clear Test Data</button>
+    </div>
+
+    <script>
+        const DEMO_DRIVER_ID = 'ext-driver-demo';
+        const DEMO_EMAIL = 'demo@external.com';
+        const DEMO_PASSWORD = 'demo123';
+
+        async function testDemoDriverExists() {
+            const resultDiv = document.getElementById('demo-driver-result');
+            resultDiv.innerHTML = '<div class="status">🔄 Checking demo driver registration...</div>';
+
+            try {
+                const response = await fetch('http://localhost:3001/api/drivers/list');
+                const result = await response.json();
+
+                if (result.success) {
+                    const demoDriver = result.drivers.find(d => d.id === DEMO_DRIVER_ID);
+                    
+                    if (demoDriver) {
+                        let html = '<div class="success">✅ Demo Driver Found</div>';
+                        html += '<h4>Demo Driver Details:</h4>';
+                        html += '<pre>' + JSON.stringify(demoDriver, null, 2) + '</pre>';
+                        
+                        // Validate critical fields
+                        const validations = [
+                            { field: 'id', value: demoDriver.id, expected: DEMO_DRIVER_ID, test: demoDriver.id === DEMO_DRIVER_ID },
+                            { field: 'email', value: demoDriver.email, expected: DEMO_EMAIL, test: demoDriver.email === DEMO_EMAIL },
+                            { field: 'isInternal', value: demoDriver.isInternal, expected: false, test: demoDriver.isInternal === false },
+                            { field: 'hasPassword', value: demoDriver.hasPassword, expected: true, test: demoDriver.hasPassword === true }
+                        ];
+
+                        html += '<h4>Validation Results:</h4>';
+                        validations.forEach(v => {
+                            const status = v.test ? '✅' : '❌';
+                            html += `<div>${status} ${v.field}: ${v.value} (expected: ${v.expected})</div>`;
+                        });
+
+                        resultDiv.innerHTML = html;
+                    } else {
+                        resultDiv.innerHTML = '<div class="error">❌ Demo driver not found in system</div>';
+                    }
+                } else {
+                    resultDiv.innerHTML = `<div class="error">❌ Failed to fetch drivers: ${result.error}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Error: ${error.message}</div>`;
+            }
+        }
+
+        async function testDemoLogin() {
+            const resultDiv = document.getElementById('demo-login-result');
+            resultDiv.innerHTML = '<div class="status">🔄 Testing demo login...</div>';
+
+            try {
+                const response = await fetch('http://localhost:3001/api/driver/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: DEMO_EMAIL,
+                        password: DEMO_PASSWORD
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    const driver = result.driver;
+                    let html = '<div class="success">✅ Demo Login Successful</div>';
+                    html += '<h4>Login Response:</h4>';
+                    html += '<pre>' + JSON.stringify(driver, null, 2) + '</pre>';
+                    
+                    // Validate login response
+                    const validations = [
+                        { field: 'id', value: driver.id, test: driver.id === DEMO_DRIVER_ID },
+                        { field: 'name', value: driver.name, test: typeof driver.name === 'string' && driver.name.length > 0 },
+                        { field: 'firstName', value: driver.firstName, test: typeof driver.firstName === 'string' && driver.firstName.length > 0 },
+                        { field: 'isInternal', value: driver.isInternal, test: driver.isInternal === false },
+                        { field: 'status', value: driver.status, test: driver.status === 'AVAILABLE' }
+                    ];
+
+                    html += '<h4>Login Validation:</h4>';
+                    validations.forEach(v => {
+                        const status = v.test ? '✅' : '❌';
+                        html += `<div>${status} ${v.field}: ${v.value}</div>`;
+                    });
+
+                    resultDiv.innerHTML = html;
+                } else {
+                    resultDiv.innerHTML = `<div class="error">❌ Login Failed: ${result.error}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Login Error: ${error.message}</div>`;
+            }
+        }
+
+        async function listAllDrivers() {
+            const resultDiv = document.getElementById('drivers-list-result');
+            resultDiv.innerHTML = '<div class="status">🔄 Fetching all drivers...</div>';
+
+            try {
+                const response = await fetch('http://localhost:3001/api/drivers/list');
+                const result = await response.json();
+
+                if (result.success) {
+                    const internalDrivers = result.drivers.filter(d => d.isInternal);
+                    const externalDrivers = result.drivers.filter(d => !d.isInternal);
+                    
+                    let html = '<div class="success">✅ Drivers List Retrieved</div>';
+                    html += `<h4>Summary: ${result.total} total drivers</h4>`;
+                    html += `<div class="info">📊 Internal: ${internalDrivers.length} | External: ${externalDrivers.length}</div>`;
+                    
+                    html += '<h4>External Partners (for Dispatcher Dashboard):</h4>';
+                    html += '<pre>' + JSON.stringify(externalDrivers, null, 2) + '</pre>';
+                    
+                    html += '<h4>Internal Fleet:</h4>';
+                    html += '<pre>' + JSON.stringify(internalDrivers, null, 2) + '</pre>';
+
+                    resultDiv.innerHTML = html;
+                } else {
+                    resultDiv.innerHTML = `<div class="error">❌ Failed to fetch drivers: ${result.error}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Error: ${error.message}</div>`;
+            }
+        }
+
+        async function checkDriverStatus() {
+            const resultDiv = document.getElementById('driver-status-result');
+            resultDiv.innerHTML = '<div class="status">🔄 Checking driver status...</div>';
+
+            try {
+                // First login to get driver data
+                const loginResponse = await fetch('http://localhost:3001/api/driver/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: DEMO_EMAIL,
+                        password: DEMO_PASSWORD
+                    })
+                });
+
+                const loginResult = await loginResponse.json();
+
+                if (loginResult.success) {
+                    const driver = loginResult.driver;
+                    
+                    let html = '<div class="success">✅ Driver Status Check Complete</div>';
+                    html += '<h4>Driver Information:</h4>';
+                    html += `<div><strong>Name:</strong> ${driver.name}</div>`;
+                    html += `<div><strong>Email:</strong> ${driver.email}</div>`;
+                    html += `<div><strong>Type:</strong> ${driver.isInternal ? 'Internal Fleet' : 'External Partner'}</div>`;
+                    html += `<div><strong>Status:</strong> ${driver.status}</div>`;
+                    html += `<div><strong>Can Receive Notifications:</strong> ${driver.canReceiveNotifications !== false ? 'Yes' : 'No'}</div>`;
+                    html += `<div><strong>Trust Score:</strong> ${driver.trustScore}</div>`;
+                    
+                    if (driver.status === 'AVAILABLE' && !driver.isInternal) {
+                        html += '<div class="success">🎯 Perfect! This external partner is ready to receive package notifications.</div>';
+                    }
+
+                    resultDiv.innerHTML = html;
+                } else {
+                    resultDiv.innerHTML = `<div class="error">❌ Failed to check driver status: ${loginResult.error}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Error: ${error.message}</div>`;
+            }
+        }
+
+        async function triggerTestNotification() {
+            const resultDiv = document.getElementById('notification-result');
+            resultDiv.innerHTML = '<div class="status">🔄 Triggering test notification...</div>';
+
+            try {
+                const response = await fetch('http://localhost:3001/api/test/trigger-notification', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        driverId: DEMO_DRIVER_ID
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    let html = '<div class="success">✅ Test Notification Triggered Successfully</div>';
+                    html += '<h4>Notification Details:</h4>';
+                    html += `<div><strong>Driver:</strong> ${result.driver.name} (${result.driver.isInternal ? 'Internal' : 'External'})</div>`;
+                    html += `<div><strong>Package:</strong> ${result.parcel.trackingNumber}</div>`;
+                    html += `<div><strong>Notification ID:</strong> ${result.notification.id}</div>`;
+                    html += `<div><strong>Estimated Earnings:</strong> ₹${result.notification.estimatedEarnings}</div>`;
+                    
+                    html += '<div class="warning">📱 Now check the driver mobile app - the notification should appear!</div>';
+                    html += '<button onclick="window.open(\'http://localhost:19007\', \'_blank\')">Open Driver Mobile App</button>';
+                    
+                    html += '<h4>Full Response:</h4>';
+                    html += '<pre>' + JSON.stringify(result, null, 2) + '</pre>';
+
+                    resultDiv.innerHTML = html;
+                } else {
+                    resultDiv.innerHTML = `<div class="error">❌ Failed to trigger notification: ${result.error}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Error: ${error.message}</div>`;
+            }
+        }
+
+        async function checkNotificationSystem() {
+            const resultDiv = document.getElementById('notification-system-result');
+            resultDiv.innerHTML = '<div class="status">🔄 Checking notification system...</div>';
+
+            try {
+                const response = await fetch(`http://localhost:3001/api/v1/notifications?driverId=${DEMO_DRIVER_ID}`);
+                const result = await response.json();
+
+                if (result.success) {
+                    let html = '<div class="success">✅ Notification System Check Complete</div>';
+                    html += `<h4>Notifications for Demo Driver: ${result.total}</h4>`;
+                    
+                    if (result.notifications.length > 0) {
+                        html += '<h4>Recent Notifications:</h4>';
+                        html += '<pre>' + JSON.stringify(result.notifications, null, 2) + '</pre>';
+                    } else {
+                        html += '<div class="info">📭 No notifications found. Use "Trigger Package Notification" to create a test notification.</div>';
+                    }
+
+                    resultDiv.innerHTML = html;
+                } else {
+                    resultDiv.innerHTML = `<div class="error">❌ Failed to check notifications: ${result.error}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Error: ${error.message}</div>`;
+            }
+        }
+
+        async function clearAllTestData() {
+            if (confirm('Are you sure you want to clear all test data? This will remove test notifications and parcels.')) {
+                alert('Test data clearing would be implemented here. For now, restart the servers to reset data.');
+            }
+        }
+
+        // Auto-run basic checks on page load
+        window.onload = function() {
+            console.log('🧪 Demo External Partner Test Page Loaded');
+            console.log('📋 Demo Credentials:');
+            console.log('  Email: demo@external.com');
+            console.log('  Password: demo123');
+            console.log('  Type: External Partner');
+            console.log('🚀 Run tests to verify the demo setup');
+            
+            // Auto-check demo driver exists
+            setTimeout(testDemoDriverExists, 1000);
+        };
+    </script>
+</body>
+</html>

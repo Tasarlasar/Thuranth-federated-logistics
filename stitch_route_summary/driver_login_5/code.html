@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Route Map Overview</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#11d462",
+                        "primary-dark": "#0ea64d",
+                        "accent-purple": "#8b5cf6",
+                        "background-light": "#f6f8f7",
+                        "background-dark": "#102218",
+                        "text-main": "#0d1b13",
+                        "text-secondary": "#4c9a6c",
+                        "map-bg": "#e5e7eb",
+                        "map-road": "#ffffff",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: {"DEFAULT": "0.5rem", "lg": "1rem", "xl": "1.5rem", "2xl": "2rem", "full": "9999px"},
+                    boxShadow: {
+                        'sheet': '0 -4px 20px -5px rgba(0, 0, 0, 0.1)',
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            min-height: max(844px, 100dvh);
+            overflow: hidden;}.map-pattern {
+            background-color: #f3f4f6;
+            background-image: 
+                linear-gradient(#e5e7eb 2px, transparent 2px),
+                linear-gradient(90deg, #e5e7eb 2px, transparent 2px);
+            background-size: 40px 40px;
+        }
+        .road-path {
+            stroke-dasharray: 10;
+            animation: dash 30s linear infinite;
+        }
+        @keyframes dash {
+            to {
+                stroke-dashoffset: -1000;
+            }
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark h-screen w-screen font-display flex flex-col relative overflow-hidden">
+<div class="absolute top-0 left-0 right-0 z-20 px-4 pt-12 pb-4 flex justify-between items-start pointer-events-none">
+<button class="pointer-events-auto bg-white dark:bg-[#1a3326] text-text-main dark:text-white w-12 h-12 rounded-full shadow-lg flex items-center justify-center hover:bg-gray-50 active:scale-95 transition-all">
+<span class="material-symbols-outlined">arrow_back</span>
+</button>
+<div class="pointer-events-auto bg-white dark:bg-[#1a3326] px-4 py-2 rounded-full shadow-lg flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
+<span class="text-sm font-bold text-text-main dark:text-white">Online</span>
+</div>
+<button class="pointer-events-auto bg-white dark:bg-[#1a3326] text-text-main dark:text-white w-12 h-12 rounded-full shadow-lg flex items-center justify-center hover:bg-gray-50 active:scale-95 transition-all">
+<span class="material-symbols-outlined">layers</span>
+</button>
+</div>
+<div class="flex-1 w-full h-full relative bg-gray-100 map-pattern overflow-hidden">
+<svg class="absolute inset-0 w-full h-full" xmlns="http://www.w3.org/2000/svg">
+<path d="M-50 200 Q 100 250 180 400 T 400 600" fill="none" stroke="#ffffff" stroke-linecap="round" stroke-width="20"></path>
+<path d="M180 400 Q 250 300 350 250" fill="none" stroke="#ffffff" stroke-linecap="round" stroke-width="20"></path>
+<path d="M50 600 Q 150 500 180 400" fill="none" stroke="#ffffff" stroke-linecap="round" stroke-width="20"></path>
+<path class="road-path" d="M100 250 L 180 400 L 300 320 L 350 250" fill="none" stroke="#8b5cf6" stroke-linecap="round" stroke-linejoin="round" stroke-width="6"></path>
+</svg>
+<div class="absolute top-[230px] left-[85px] transform -translate-x-1/2 -translate-y-1/2 z-10">
+<div class="relative">
+<div class="w-16 h-16 bg-primary/20 rounded-full animate-ping absolute inset-0"></div>
+<div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center relative border-2 border-white shadow-md">
+<span class="material-symbols-outlined text-primary text-3xl filled font-bold" style="font-variation-settings: 'FILL' 1;">navigation</span>
+</div>
+</div>
+</div>
+<div class="absolute top-[400px] left-[180px] transform -translate-x-1/2 -translate-y-1/2 z-10 group">
+<div class="flex flex-col items-center">
+<div class="bg-white dark:bg-[#1a3326] px-3 py-1 rounded-lg shadow-md mb-2 opacity-100 transition-opacity whitespace-nowrap">
+<span class="text-xs font-bold text-text-main dark:text-white">Next: 124 Main St</span>
+</div>
+<div class="w-10 h-10 bg-accent-purple text-white rounded-full flex items-center justify-center shadow-lg border-2 border-white font-bold text-lg transform group-hover:scale-110 transition-transform">
+                    1
+                </div>
+</div>
+</div>
+<div class="absolute top-[320px] left-[300px] transform -translate-x-1/2 -translate-y-1/2 z-0">
+<div class="w-8 h-8 bg-white text-text-main border-2 border-accent-purple rounded-full flex items-center justify-center shadow-md font-bold text-sm">
+                2
+            </div>
+</div>
+<div class="absolute top-[250px] left-[350px] transform -translate-x-1/2 -translate-y-1/2 z-0">
+<div class="w-8 h-8 bg-white text-text-main border-2 border-accent-purple rounded-full flex items-center justify-center shadow-md font-bold text-sm">
+                3
+            </div>
+</div>
+</div>
+<div class="bg-white dark:bg-[#102218] rounded-t-3xl shadow-sheet w-full absolute bottom-0 z-30 flex flex-col transition-transform duration-300 ease-out">
+<div class="w-full flex justify-center pt-3 pb-1">
+<div class="w-12 h-1.5 bg-gray-300 dark:bg-gray-600 rounded-full"></div>
+</div>
+<div class="px-6 py-4 border-b border-gray-100 dark:border-gray-800">
+<div class="flex justify-between items-end mb-2">
+<div>
+<h2 class="text-2xl font-extrabold text-text-main dark:text-white">Today's Route</h2>
+<p class="text-text-secondary text-sm font-medium">Wednesday, Oct 24</p>
+</div>
+<div class="text-right">
+<div class="text-3xl font-black text-primary font-display">4.2 <span class="text-lg font-bold text-text-secondary">hrs</span></div>
+<div class="text-xs font-bold text-text-secondary uppercase tracking-wider">Remaining</div>
+</div>
+</div>
+<div class="mt-4">
+<div class="flex justify-between text-xs font-semibold text-text-secondary mb-1">
+<span>3 / 15 Stops Completed</span>
+<span>20%</span>
+</div>
+<div class="w-full h-3 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
+<div class="h-full bg-primary rounded-full" style="width: 20%"></div>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-4 p-6 bg-background-light dark:bg-[#0d1b13]">
+<div class="bg-white dark:bg-[#1a3326] p-4 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 flex flex-col gap-1">
+<div class="flex items-center gap-2 text-accent-purple mb-1">
+<span class="material-symbols-outlined text-[20px]">distance</span>
+<span class="text-xs font-bold uppercase tracking-wide">Total Distance</span>
+</div>
+<span class="text-2xl font-bold text-text-main dark:text-white">48.5 <span class="text-base font-normal text-gray-500">km</span></span>
+</div>
+<div class="bg-white dark:bg-[#1a3326] p-4 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 flex flex-col gap-1">
+<div class="flex items-center gap-2 text-primary mb-1">
+<span class="material-symbols-outlined text-[20px]">local_shipping</span>
+<span class="text-xs font-bold uppercase tracking-wide">Pending Stops</span>
+</div>
+<span class="text-2xl font-bold text-text-main dark:text-white">12 <span class="text-base font-normal text-gray-500">stops</span></span>
+</div>
+</div>
+<div class="px-6 pb-8 pt-2 bg-background-light dark:bg-[#0d1b13]">
+<button class="w-full bg-primary hover:bg-primary-dark text-white font-bold h-14 rounded-xl text-lg shadow-lg shadow-primary/30 transition-all active:scale-[0.98] flex items-center justify-center gap-3">
+<span class="material-symbols-outlined filled">play_arrow</span>
+<span>Start Next Leg</span>
+</button>
+</div>
+</div>
+
+</body></html>

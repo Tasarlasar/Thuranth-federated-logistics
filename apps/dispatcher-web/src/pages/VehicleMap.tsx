@@ -1,66 +1,85 @@
 import React, { useState, useEffect } from 'react';
-import { MapPin, Navigation, Clock, Truck, AlertCircle } from 'lucide-react';
+import { MapPin, Navigation, Clock, Truck, AlertCircle, RefreshCw } from 'lucide-react';
 import { GoogleMap } from '../components/MapComponents/GoogleMap';
-import { supabaseService, Driver } from '../services/supabaseService';
+import { api } from '../services/api';
+
+interface Vehicle {
+  id: string;
+  licensePlate: string;
+  driverName: string;
+  partnerName: string;
+  status: string;
+  trustScore: number;
+  capacity: {
+    weight: number;
+    volume: number;
+  };
+  currentCapacity?: {
+    weight: number;
+    volume: number;
+  };
+  currentLocation: {
+    lat: number;
+    lng: number;
+    address: string;
+  };
+  isInternal: boolean;
+  blockchainId: string;
+}
 
 export function VehicleMap() {
-  const [drivers, setDrivers] = useState<Driver[]>([]);
-  const [selectedDriver, setSelectedDriver] = useState<Driver | null>(null);
+  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+  const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [filterStatus, setFilterStatus] = useState<string>('all');
-
-  // Mock dispatcher ID - in real app, this would come from auth
-  const dispatcherId = '550e8400-e29b-41d4-a716-446655440000';
+  const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
 
   useEffect(() => {
-    loadDrivers();
+    loadVehicles();
     
-    // Set up real-time subscription
-    const subscription = supabaseService.subscribeToDriverLocations(
-      dispatcherId,
-      (locations) => {
-        console.log('Real-time location update:', locations);
-        loadDrivers(); // Reload drivers with updated locations
-      }
-    );
+    // Set up auto-refresh every 30 seconds
+    const interval = setInterval(() => {
+      loadVehicles();
+    }, 30000);
 
-    return () => {
-      supabaseService.unsubscribe(subscription);
-    };
-  }, [dispatcherId]);
+    return () => clearInterval(interval);
+  }, []);
 
-  const loadDrivers = async () => {
+  const loadVehicles = async () => {
     try {
       setError(null);
-      const driversData = await supabaseService.getDrivers(dispatcherId);
-      setDrivers(driversData);
+      const response = await api.getVehicles();
+      setVehicles(response.vehicles);
+      setLastUpdated(new Date());
       setLoading(false);
     } catch (err) {
-      setError('Failed to load drivers: ' + (err as Error).message);
+      setError('Failed to load vehicles: ' + (err as Error).message);
       setLoading(false);
     }
   };
 
-  const handleDriverClick = (driver: Driver) => {
-    setSelectedDriver(driver);
+  const handleVehicleClick = (vehicle: Vehicle) => {
+    setSelectedVehicle(vehicle);
   };
 
-  const handleStatusChange = async (driverId: string, newStatus: 'available' | 'busy' | 'offline') => {
-    try {
-      await supabaseService.updateDriverStatus(driverId, newStatus);
-      loadDrivers(); // Reload to get updated data
-    } catch (err) {
-      setError('Failed to update driver status: ' + (err as Error).message);
+  const getStatusColor = (status: string) => {
+    switch (status.toLowerCase()) {
+      case 'active': return 'bg-green-500';
+      case 'busy': return 'bg-yellow-500';
+      case 'offline': return 'bg-red-500';
+      default: return 'bg-gray-500';
     }
   };
 
-  const filteredDrivers = drivers.filter(driver => {
+  const getStatusCount = (status: string) => {
+    return vehicles.filter(v => v.status.toLowerCase() === status.toLowerCase()).length;
+  };
+
+  const filteredVehicles = vehicles.filter(vehicle => {
     if (filterStatus === 'all') return true;
-    return driver.status === filterStatus;
+    return vehicle.status.toLowerCase() === filterStatus.toLowerCase();
   });
-
-  const driversWithLocations = filteredDrivers.filter(driver => driver.current_location);
 
   if (loading) {
     return (
@@ -82,22 +101,37 @@ export function VehicleMap() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">🗺️ Vehicle Map</h1>
-          <p className="text-gray-600">Real-time driver locations and fleet status</p>
+          <p className="text-gray-600">Real-time vehicle locations and fleet status</p>
+          <p className="text-xs text-gray-500 mt-1">
+            Last updated: {lastUpdated.toLocaleTimeString()}
+          </p>
         </div>
         
-        {/* Status filter */}
-        <div className="flex items-center space-x-2">
-          <label className="text-sm font-medium text-gray-700">Filter:</label>
-          <select
-            value={filterStatus}
-            onChange={(e) => setFilterStatus(e.target.value)}
-            className="border border-gray-300 rounded-md px-3 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+        <div className="flex items-center space-x-4">
+          {/* Refresh button */}
+          <button
+            onClick={loadVehicles}
+            disabled={loading}
+            className="flex items-center space-x-2 px-3 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
           >
-            <option value="all">All Drivers</option>
-            <option value="available">Available</option>
-            <option value="busy">Busy</option>
-            <option value="offline">Offline</option>
-          </select>
+            <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+            <span>Refresh</span>
+          </button>
+          
+          {/* Status filter */}
+          <div className="flex items-center space-x-2">
+            <label className="text-sm font-medium text-gray-700">Filter:</label>
+            <select
+              value={filterStatus}
+              onChange={(e) => setFilterStatus(e.target.value)}
+              className="border border-gray-300 rounded-md px-3 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="all">All Vehicles</option>
+              <option value="active">Active</option>
+              <option value="busy">Busy</option>
+              <option value="offline">Offline</option>
+            </select>
+          </div>
         </div>
       </div>
 
@@ -109,7 +143,7 @@ export function VehicleMap() {
             <div className="ml-3">
               <p className="text-sm text-red-800">{error}</p>
               <button
-                onClick={loadDrivers}
+                onClick={loadVehicles}
                 className="mt-2 text-sm text-red-600 hover:text-red-500 underline"
               >
                 Try again
@@ -125,8 +159,8 @@ export function VehicleMap() {
           <div className="flex items-center">
             <Truck className="h-8 w-8 text-blue-600" />
             <div className="ml-3">
-              <p className="text-sm font-medium text-gray-500">Total Drivers</p>
-              <p className="text-2xl font-bold text-gray-900">{drivers.length}</p>
+              <p className="text-sm font-medium text-gray-500">Total Vehicles</p>
+              <p className="text-2xl font-bold text-gray-900">{vehicles.length}</p>
             </div>
           </div>
         </div>
@@ -137,9 +171,9 @@ export function VehicleMap() {
               <div className="h-3 w-3 bg-green-500 rounded-full"></div>
             </div>
             <div className="ml-3">
-              <p className="text-sm font-medium text-gray-500">Available</p>
+              <p className="text-sm font-medium text-gray-500">Active</p>
               <p className="text-2xl font-bold text-green-600">
-                {drivers.filter(d => d.status === 'available').length}
+                {getStatusCount('active')}
               </p>
             </div>
           </div>
@@ -147,13 +181,13 @@ export function VehicleMap() {
         
         <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
           <div className="flex items-center">
-            <div className="h-8 w-8 bg-yellow-100 rounded-full flex items-center justify-center">
-              <div className="h-3 w-3 bg-yellow-500 rounded-full"></div>
+            <div className="h-8 w-8 bg-blue-100 rounded-full flex items-center justify-center">
+              <div className="h-3 w-3 bg-blue-500 rounded-full"></div>
             </div>
             <div className="ml-3">
-              <p className="text-sm font-medium text-gray-500">Busy</p>
-              <p className="text-2xl font-bold text-yellow-600">
-                {drivers.filter(d => d.status === 'busy').length}
+              <p className="text-sm font-medium text-gray-500">Internal Fleet</p>
+              <p className="text-2xl font-bold text-blue-600">
+                {vehicles.filter(v => v.isInternal).length}
               </p>
             </div>
           </div>
@@ -161,13 +195,13 @@ export function VehicleMap() {
         
         <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
           <div className="flex items-center">
-            <div className="h-8 w-8 bg-red-100 rounded-full flex items-center justify-center">
-              <div className="h-3 w-3 bg-red-500 rounded-full"></div>
+            <div className="h-8 w-8 bg-purple-100 rounded-full flex items-center justify-center">
+              <div className="h-3 w-3 bg-purple-500 rounded-full"></div>
             </div>
             <div className="ml-3">
-              <p className="text-sm font-medium text-gray-500">Offline</p>
-              <p className="text-2xl font-bold text-red-600">
-                {drivers.filter(d => d.status === 'offline').length}
+              <p className="text-sm font-medium text-gray-500">External Partners</p>
+              <p className="text-2xl font-bold text-purple-600">
+                {vehicles.filter(v => !v.isInternal).length}
               </p>
             </div>
           </div>
@@ -176,10 +210,39 @@ export function VehicleMap() {
 
       {/* Map */}
       <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-lg font-medium text-gray-900">Live Vehicle Tracking</h3>
+          <div className="flex items-center space-x-4 text-sm text-gray-500">
+            <div className="flex items-center space-x-2">
+              <div className="h-3 w-3 bg-blue-500 rounded-full"></div>
+              <span>Internal Fleet</span>
+            </div>
+            <div className="flex items-center space-x-2">
+              <div className="h-3 w-3 bg-purple-500 rounded-full"></div>
+              <span>External Partners</span>
+            </div>
+            <div className="flex items-center space-x-2">
+              <div className="h-3 w-3 bg-red-500 rounded-full"></div>
+              <span>Warehouse</span>
+            </div>
+          </div>
+        </div>
         <GoogleMap
-          drivers={driversWithLocations}
+          drivers={filteredVehicles.map(vehicle => ({
+            id: vehicle.id,
+            name: vehicle.driverName,
+            current_location: vehicle.currentLocation,
+            status: vehicle.status.toLowerCase(),
+            vehicle_type: vehicle.isInternal ? 'Internal Fleet' : 'External Partner',
+            vehicle_license_plate: vehicle.licensePlate,
+            phone: 'N/A',
+            current_zone: vehicle.currentLocation.address
+          }))}
           height="500px"
-          onDriverClick={handleDriverClick}
+          onDriverClick={(driver) => {
+            const vehicle = vehicles.find(v => v.id === driver.id);
+            if (vehicle) handleVehicleClick(vehicle);
+          }}
           warehouseLocation={{
             lat: 12.9716,
             lng: 77.5946,
@@ -188,13 +251,13 @@ export function VehicleMap() {
         />
       </div>
 
-      {/* Driver details panel */}
-      {selectedDriver && (
+      {/* Vehicle details panel */}
+      {selectedVehicle && (
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-medium text-gray-900">Driver Details</h3>
+            <h3 className="text-lg font-medium text-gray-900">Vehicle Details</h3>
             <button
-              onClick={() => setSelectedDriver(null)}
+              onClick={() => setSelectedVehicle(null)}
               className="text-gray-400 hover:text-gray-600"
             >
               ✕
@@ -203,81 +266,74 @@ export function VehicleMap() {
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <h4 className="font-medium text-gray-900 mb-3">Driver Information</h4>
+              <h4 className="font-medium text-gray-900 mb-3">Vehicle Information</h4>
               <div className="space-y-2 text-sm">
-                <div><span className="font-medium">Name:</span> {selectedDriver.name}</div>
-                <div><span className="font-medium">Phone:</span> {selectedDriver.phone || 'N/A'}</div>
-                <div><span className="font-medium">Vehicle Type:</span> {selectedDriver.vehicle_type}</div>
-                <div><span className="font-medium">License Plate:</span> {selectedDriver.vehicle_license_plate || 'N/A'}</div>
-                <div><span className="font-medium">Current Zone:</span> {selectedDriver.current_zone || 'N/A'}</div>
+                <div><span className="font-medium">Driver:</span> {selectedVehicle.driverName}</div>
+                <div><span className="font-medium">License Plate:</span> {selectedVehicle.licensePlate}</div>
+                <div><span className="font-medium">Partner:</span> {selectedVehicle.partnerName}</div>
+                <div><span className="font-medium">Fleet Type:</span> {selectedVehicle.isInternal ? 'Internal Fleet' : 'External Partner'}</div>
+                <div><span className="font-medium">Trust Score:</span> {Math.round(selectedVehicle.trustScore * 100)}%</div>
+                <div><span className="font-medium">Blockchain ID:</span> {selectedVehicle.blockchainId.substring(0, 16)}...</div>
               </div>
             </div>
             
             <div>
-              <h4 className="font-medium text-gray-900 mb-3">Status & Location</h4>
+              <h4 className="font-medium text-gray-900 mb-3">Status & Capacity</h4>
               <div className="space-y-2 text-sm">
                 <div className="flex items-center space-x-2">
                   <span className="font-medium">Status:</span>
-                  <select
-                    value={selectedDriver.status}
-                    onChange={(e) => handleStatusChange(selectedDriver.id, e.target.value as any)}
-                    className="border border-gray-300 rounded px-2 py-1 text-xs"
-                  >
-                    <option value="available">Available</option>
-                    <option value="busy">Busy</option>
-                    <option value="offline">Offline</option>
-                  </select>
+                  <div className={`w-3 h-3 rounded-full ${getStatusColor(selectedVehicle.status)}`}></div>
+                  <span className="capitalize">{selectedVehicle.status}</span>
                 </div>
-                {selectedDriver.current_location && (
-                  <>
-                    <div><span className="font-medium">Location:</span> {selectedDriver.current_location.lat.toFixed(4)}, {selectedDriver.current_location.lng.toFixed(4)}</div>
-                    <div><span className="font-medium">Speed:</span> {selectedDriver.current_location.speed || 0} km/h</div>
-                    <div><span className="font-medium">Last Update:</span> {new Date(selectedDriver.current_location.updated_at).toLocaleString()}</div>
-                  </>
+                <div><span className="font-medium">Capacity:</span> {selectedVehicle.capacity.weight}kg / {selectedVehicle.capacity.volume}L</div>
+                {selectedVehicle.currentCapacity && (
+                  <div><span className="font-medium">Current Load:</span> {selectedVehicle.currentCapacity.weight}kg / {selectedVehicle.currentCapacity.volume}L</div>
                 )}
+                <div><span className="font-medium">Location:</span> {selectedVehicle.currentLocation.address}</div>
+                <div><span className="font-medium">Coordinates:</span> {selectedVehicle.currentLocation.lat.toFixed(4)}, {selectedVehicle.currentLocation.lng.toFixed(4)}</div>
               </div>
             </div>
           </div>
         </div>
       )}
 
-      {/* Driver list */}
+      {/* Vehicle list */}
       <div className="bg-white rounded-lg shadow-sm border border-gray-200">
         <div className="px-6 py-4 border-b border-gray-200">
           <h3 className="text-lg font-medium text-gray-900">Fleet Overview</h3>
         </div>
         <div className="divide-y divide-gray-200">
-          {filteredDrivers.length === 0 ? (
+          {filteredVehicles.length === 0 ? (
             <div className="px-6 py-12 text-center">
               <Truck className="mx-auto h-12 w-12 text-gray-400" />
-              <h3 className="mt-2 text-sm font-medium text-gray-900">No drivers found</h3>
+              <h3 className="mt-2 text-sm font-medium text-gray-900">No vehicles found</h3>
               <p className="mt-1 text-sm text-gray-500">
                 {filterStatus === 'all' 
-                  ? 'No drivers are currently registered.' 
-                  : `No drivers with status "${filterStatus}".`}
+                  ? 'No vehicles are currently registered.' 
+                  : `No vehicles with status "${filterStatus}".`}
               </p>
             </div>
           ) : (
-            filteredDrivers.map((driver) => (
-              <div key={driver.id} className="px-6 py-4 hover:bg-gray-50 cursor-pointer" onClick={() => handleDriverClick(driver)}>
+            filteredVehicles.map((vehicle) => (
+              <div key={vehicle.id} className="px-6 py-4 hover:bg-gray-50 cursor-pointer" onClick={() => handleVehicleClick(vehicle)}>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-3">
-                    <div className={`w-3 h-3 rounded-full ${
-                      driver.status === 'available' ? 'bg-green-500' :
-                      driver.status === 'busy' ? 'bg-yellow-500' : 'bg-red-500'
-                    }`}></div>
+                    <div className={`w-3 h-3 rounded-full ${getStatusColor(vehicle.status)}`}></div>
                     <div>
-                      <h4 className="text-sm font-medium text-gray-900">{driver.name}</h4>
-                      <p className="text-sm text-gray-500">{driver.vehicle_type} • {driver.vehicle_license_plate || 'No plate'}</p>
+                      <h4 className="text-sm font-medium text-gray-900">{vehicle.driverName}</h4>
+                      <p className="text-sm text-gray-500">{vehicle.licensePlate} • {vehicle.partnerName}</p>
                     </div>
+                    {!vehicle.isInternal && (
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
+                        External
+                      </span>
+                    )}
                   </div>
                   <div className="text-right">
-                    <p className="text-sm font-medium text-gray-900 capitalize">{driver.status}</p>
-                    {driver.current_location && (
-                      <p className="text-sm text-gray-500">
-                        {driver.current_location.speed || 0} km/h • {new Date(driver.current_location.updated_at).toLocaleTimeString()}
-                      </p>
-                    )}
+                    <p className="text-sm font-medium text-gray-900 capitalize">{vehicle.status}</p>
+                    <p className="text-sm text-gray-500">
+                      Trust: {Math.round(vehicle.trustScore * 100)}% • {vehicle.capacity.weight}kg capacity
+                    </p>
                   </div>
                 </div>
               </div>

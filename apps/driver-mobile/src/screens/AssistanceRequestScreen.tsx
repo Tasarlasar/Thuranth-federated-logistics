@@ -39,6 +39,8 @@ export function AssistanceRequestScreen() {
   }
 
   const handleAccept = () => {
+    if (isProcessing) return; // Prevent double-clicking
+    
     Alert.alert(
       'Accept Assistance Request',
       `Accept delivery assistance for parcel ${request.parcelId}?\n\nEstimated impact:\n• +${request.estimatedImpact.additionalMinutes} minutes\n• +${request.estimatedImpact.additionalKilometers} km\n\nYou will be able to choose your own route.`,
@@ -47,9 +49,11 @@ export function AssistanceRequestScreen() {
         {
           text: 'Accept',
           onPress: async () => {
+            if (isProcessing) return; // Double-check to prevent race conditions
+            
             setIsProcessing(true);
             try {
-              sendResponse(request.id, 'ACCEPT');
+              await sendResponse(request.id, 'ACCEPT');
               markRequestHandled(request.id);
               
               // Navigate to navigation assistant
@@ -59,7 +63,8 @@ export function AssistanceRequestScreen() {
               });
             } catch (error) {
               console.error('Failed to accept request:', error);
-              Alert.alert('Error', 'Failed to accept request. Please try again.');
+              const errorMessage = error instanceof Error ? error.message : 'Failed to accept request. Please try again.';
+              Alert.alert('Error', errorMessage);
             } finally {
               setIsProcessing(false);
             }
@@ -70,6 +75,8 @@ export function AssistanceRequestScreen() {
   };
 
   const handleEscalate = () => {
+    if (isProcessing) return; // Prevent double-clicking
+    
     Alert.alert(
       'Contact Dispatcher',
       `Contact ${request.dispatcherContact.name} about this assistance request?`,
@@ -78,21 +85,27 @@ export function AssistanceRequestScreen() {
         {
           text: 'Call Dispatcher',
           onPress: async () => {
+            if (isProcessing) return; // Double-check to prevent race conditions
+            
+            setIsProcessing(true);
             try {
               const phoneUrl = `tel:${request.dispatcherContact.phone}`;
               const canOpen = await Linking.canOpenURL(phoneUrl);
               
               if (canOpen) {
                 await Linking.openURL(phoneUrl);
-                sendResponse(request.id, 'ESCALATE');
+                await sendResponse(request.id, 'ESCALATE');
                 markRequestHandled(request.id);
                 navigation.goBack();
               } else {
                 Alert.alert('Error', 'Unable to make phone call');
               }
             } catch (error) {
-              console.error('Failed to make call:', error);
-              Alert.alert('Error', 'Failed to contact dispatcher');
+              console.error('Failed to escalate request:', error);
+              const errorMessage = error instanceof Error ? error.message : 'Failed to contact dispatcher';
+              Alert.alert('Error', errorMessage);
+            } finally {
+              setIsProcessing(false);
             }
           },
         },

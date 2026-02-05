@@ -7,316 +7,189 @@ import {
   Alert,
   Linking,
   Platform,
-  ScrollView,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
-import MapViewDirections from 'react-native-maps-directions';
-import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
-import { StackNavigationProp } from '@react-navigation/stack';
+import { Ionicons } from '@expo/vector-icons';
+import { useRoute, useNavigation } from '@react-navigation/native';
 import { useLocation } from '../hooks/useLocation';
-import { RootStackParamList } from '../navigation/AppNavigator';
-import { 
-  GOOGLE_MAPS_CONFIG, 
-  getPrivacyCompliantMapProps, 
-  getPrivacyCompliantDirectionsProps,
-  validateGoogleMapsPrivacyCompliance 
-} from '../config/googleMapsConfig';
-import { colors, spacing, typography, borderRadius, shadows } from '../theme';
+import { colors, spacing, typography, borderRadius } from '../theme';
+import { getPrivacyCompliantMapProps } from '../config/googleMapsConfig';
 
-type NavigationAssistantScreenRouteProp = RouteProp<RootStackParamList, 'NavigationAssistant'>;
-type NavigationAssistantScreenNavigationProp = StackNavigationProp<RootStackParamList, 'NavigationAssistant'>;
-
-export function NavigationAssistantScreen() {
-  const navigation = useNavigation<NavigationAssistantScreenNavigationProp>();
-  const route = useRoute<NavigationAssistantScreenRouteProp>();
-  const { location } = useLocation();
-  const [showMapPreview, setShowMapPreview] = useState(false);
-  const [routeInfo, setRouteInfo] = useState<{
-    distance: number;
-    duration: number;
-  } | null>(null);
-
-  const { requestId, destination } = route.params;
-
-  useEffect(() => {
-    // Validate privacy compliance on component mount
-    const isCompliant = validateGoogleMapsPrivacyCompliance();
-    if (!isCompliant) {
-      console.error('Google Maps configuration is not privacy compliant');
-    }
-
-    navigation.setOptions({
-      title: 'Navigation Assistant',
-      headerRight: () => (
-        <TouchableOpacity
-          style={styles.headerButton}
-          onPress={() => navigation.navigate('DeliveryConfirmation', {
-            parcelId: requestId,
-            requestId,
-          })}
-        >
-          <Text style={styles.headerButtonText}>Skip to Delivery</Text>
-        </TouchableOpacity>
-      ),
-    });
-  }, [navigation, requestId]);
-
-  const handleOpenInGoogleMaps = async () => {
-    try {
-      const scheme = Platform.select({
-        ios: 'maps:0,0?q=',
-        android: 'geo:0,0?q=',
-      });
-      
-      const latLng = `${destination.latitude},${destination.longitude}`;
-      const label = encodeURIComponent(destination.address);
-      
-      let url = '';
-      if (Platform.OS === 'ios') {
-        url = `${scheme}${label}@${latLng}`;
-      } else {
-        url = `${scheme}${latLng}(${label})`;
-      }
-
-      const canOpen = await Linking.canOpenURL(url);
-      if (canOpen) {
-        await Linking.openURL(url);
-      } else {
-        // Fallback to Google Maps web
-        const webUrl = `https://www.google.com/maps/search/?api=1&query=${latLng}`;
-        await Linking.openURL(webUrl);
-      }
-    } catch (error) {
-      console.error('Failed to open maps:', error);
-      Alert.alert('Error', 'Unable to open navigation app');
-    }
-  };
-
-  const handleViewMapPreview = () => {
-    setShowMapPreview(true);
-  };
-
-  const getRegionForCoordinates = (points: Array<{ latitude: number; longitude: number }>) => {
-    let minX = points[0].latitude;
-    let maxX = points[0].latitude;
-    let minY = points[0].longitude;
-    let maxY = points[0].longitude;
-
-    points.forEach((point) => {
-      minX = Math.min(minX, point.latitude);
-      maxX = Math.max(maxX, point.latitude);
-      minY = Math.min(minY, point.longitude);
-      maxY = Math.max(maxY, point.longitude);
-    });
-
-    const midX = (minX + maxX) / 2;
-    const midY = (minY + maxY) / 2;
-    const deltaX = (maxX - minX) * 1.5;
-    const deltaY = (maxY - minY) * 1.5;
-
-    return {
-      latitude: midX,
-      longitude: midY,
-      latitudeDelta: Math.max(deltaX, 0.01),
-      longitudeDelta: Math.max(deltaY, 0.01),
+interface NavigationAssistantScreenProps {
+  route: {
+    params: {
+      parcelId: string;
+      destination: {
+        address: string;
+        latitude: number;
+        longitude: number;
+      };
+      estimatedImpact: {
+        minutes: number;
+        kilometers: number;
+      };
     };
   };
+}
 
-  const formatDistance = (meters: number) => {
-    const km = meters / 1000;
-    return km >= 1 ? `${km.toFixed(1)} km` : `${Math.round(meters)} m`;
+export function NavigationAssistantScreen() {
+  const route = useRoute();
+  const navigation = useNavigation();
+  const { location } = useLocation();
+  const [showPrivacyStatement, setShowPrivacyStatement] = useState(true);
+
+  const { parcelId, destination, estimatedImpact } = route.params as NavigationAssistantScreenProps['route']['params'];
+
+  const mapProps = getPrivacyCompliantMapProps();
+
+  const currentLocation = location ? {
+    latitude: location.coords.latitude,
+    longitude: location.coords.longitude,
+  } : {
+    latitude: 12.9716,
+    longitude: 77.5946,
   };
 
-  const formatDuration = (seconds: number) => {
-    const minutes = Math.round(seconds / 60);
-    const hours = Math.floor(minutes / 60);
-    const mins = minutes % 60;
-    return hours > 0 ? `${hours}h ${mins}m` : `${mins}m`;
+  const region = {
+    latitude: (currentLocation.latitude + destination.latitude) / 2,
+    longitude: (currentLocation.longitude + destination.longitude) / 2,
+    latitudeDelta: Math.abs(currentLocation.latitude - destination.latitude) * 1.5 || 0.01,
+    longitudeDelta: Math.abs(currentLocation.longitude - destination.longitude) * 1.5 || 0.01,
   };
 
-  if (!location) {
-    return (
-      <View style={styles.loadingContainer}>
-        <Ionicons name="location" size={48} color={colors.textSecondary} />
-        <Text style={styles.loadingText}>Getting your location...</Text>
-        <Text style={styles.loadingSubtext}>
-          Location is required for navigation assistance
-        </Text>
-      </View>
+  const handleOpenInGoogleMaps = () => {
+    const url = Platform.select({
+      ios: `maps:0,0?q=${destination.latitude},${destination.longitude}`,
+      android: `geo:0,0?q=${destination.latitude},${destination.longitude}`,
+    });
+
+    if (url) {
+      Linking.canOpenURL(url).then(supported => {
+        if (supported) {
+          Linking.openURL(url);
+        } else {
+          // Fallback to Google Maps web
+          const webUrl = `https://www.google.com/maps/dir/?api=1&destination=${destination.latitude},${destination.longitude}`;
+          Linking.openURL(webUrl);
+        }
+      });
+    }
+  };
+
+  const handleStartDelivery = () => {
+    Alert.alert(
+      'Start Delivery',
+      'Are you ready to start the delivery for this parcel?',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Start',
+          onPress: () => {
+            // Navigate to delivery confirmation screen
+            navigation.navigate('DeliveryConfirmation', { parcelId });
+          },
+        },
+      ]
     );
-  }
+  };
 
   return (
-    <ScrollView style={styles.container}>
-      {/* Destination Info */}
-      <View style={styles.destinationCard}>
-        <View style={styles.destinationHeader}>
-          <Ionicons name="location" size={24} color={colors.primary} />
-          <Text style={styles.destinationTitle}>Delivery Destination</Text>
-        </View>
-        <Text style={styles.destinationAddress}>{destination.address}</Text>
-        
-        {routeInfo && (
-          <View style={styles.routeInfo}>
-            <View style={styles.routeInfoItem}>
-              <Ionicons name="car" size={16} color={colors.textSecondary} />
-              <Text style={styles.routeInfoText}>
-                {formatDistance(routeInfo.distance)}
-              </Text>
-            </View>
-            <View style={styles.routeInfoItem}>
-              <Ionicons name="time" size={16} color={colors.textSecondary} />
-              <Text style={styles.routeInfoText}>
-                {formatDuration(routeInfo.duration)}
-              </Text>
-            </View>
-          </View>
-        )}
-      </View>
-
-      {/* Privacy Notice */}
-      <View style={styles.privacyNotice}>
-        <Ionicons name="shield-checkmark" size={20} color={colors.info} />
-        <Text style={styles.privacyNoticeText}>
-          {GOOGLE_MAPS_CONFIG.COMPLIANCE.MANDATORY_UX_COPY}
-        </Text>
-      </View>
-
-      {/* Navigation Options */}
-      <View style={styles.navigationOptions}>
-        <Text style={styles.sectionTitle}>Navigation Options</Text>
-        
-        <TouchableOpacity
-          style={[styles.optionButton, styles.primaryOption]}
-          onPress={handleOpenInGoogleMaps}
-        >
-          <Ionicons name="navigate" size={24} color={colors.textInverse} />
-          <View style={styles.optionContent}>
-            <Text style={styles.optionTitle}>Open in Google Maps</Text>
-            <Text style={styles.optionSubtitle}>
-              Recommended - Full navigation with turn-by-turn directions
+    <View style={styles.container}>
+      {/* Privacy Statement Banner */}
+      {showPrivacyStatement && (
+        <View style={styles.privacyBanner}>
+          <View style={styles.privacyContent}>
+            <Ionicons name="shield-checkmark" size={20} color={colors.info} />
+            <Text style={styles.privacyText}>
+              Navigation is optional. You may choose your own route.
             </Text>
-          </View>
-          <Ionicons name="chevron-forward" size={20} color={colors.textInverse} />
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[styles.optionButton, styles.secondaryOption]}
-          onPress={handleViewMapPreview}
-        >
-          <Ionicons name="map" size={24} color={colors.primary} />
-          <View style={styles.optionContent}>
-            <Text style={styles.optionTitleSecondary}>View Map Preview</Text>
-            <Text style={styles.optionSubtitleSecondary}>
-              In-app preview with suggested route (assistive only)
-            </Text>
-          </View>
-          <Ionicons name="chevron-forward" size={20} color={colors.primary} />
-        </TouchableOpacity>
-      </View>
-
-      {/* Map Preview */}
-      {showMapPreview && (
-        <View style={styles.mapContainer}>
-          <View style={styles.mapHeader}>
-            <Text style={styles.mapTitle}>Route Preview (Assistive Only)</Text>
             <TouchableOpacity
-              style={styles.closeMapButton}
-              onPress={() => setShowMapPreview(false)}
+              onPress={() => setShowPrivacyStatement(false)}
+              style={styles.privacyClose}
             >
-              <Ionicons name="close" size={20} color={colors.textSecondary} />
+              <Ionicons name="close" size={16} color={colors.textSecondary} />
             </TouchableOpacity>
-          </View>
-          
-          <MapView
-            style={styles.map}
-            {...getPrivacyCompliantMapProps()}
-            initialRegion={getRegionForCoordinates([
-              { latitude: location.latitude, longitude: location.longitude },
-              destination,
-            ])}
-          >
-            <Marker
-              coordinate={destination}
-              title="Delivery Location"
-              description={destination.address}
-              pinColor={colors.primary}
-            />
-            
-            {GOOGLE_MAPS_CONFIG.API_KEY && (
-              <MapViewDirections
-                origin={{
-                  latitude: location.latitude,
-                  longitude: location.longitude,
-                }}
-                destination={destination}
-                {...getPrivacyCompliantDirectionsProps()}
-                onReady={(result) => {
-                  setRouteInfo({
-                    distance: result.distance * 1000, // Convert to meters
-                    duration: result.duration * 60, // Convert to seconds
-                  });
-                }}
-                onError={(errorMessage) => {
-                  console.error('Directions error:', errorMessage);
-                }}
-              />
-            )}
-          </MapView>
-
-          <View style={styles.mapDisclaimer}>
-            <Ionicons name="information-circle" size={14} color={colors.warning} />
-            <Text style={styles.mapDisclaimerText}>
-              {GOOGLE_MAPS_CONFIG.COMPLIANCE.DATA_COLLECTION_STATEMENT}
-            </Text>
           </View>
         </View>
       )}
 
-      {/* Data Privacy Section */}
-      <View style={styles.privacySection}>
-        <Text style={styles.sectionTitle}>Data Privacy</Text>
-        <View style={styles.privacyItem}>
-          <Ionicons name="checkmark-circle" size={16} color={colors.success} />
-          <Text style={styles.privacyItemText}>
-            No route data persistence or comparison
-          </Text>
+      {/* Map View */}
+      <View style={styles.mapContainer}>
+        <MapView
+          {...mapProps}
+          style={styles.map}
+          region={region}
+          provider={PROVIDER_GOOGLE}
+        >
+          {/* Current Location Marker */}
+          <Marker
+            coordinate={currentLocation}
+            title="Your Location"
+            pinColor={colors.primary}
+          />
+          
+          {/* Destination Marker */}
+          <Marker
+            coordinate={destination}
+            title="Delivery Destination"
+            description={destination.address}
+            pinColor={colors.success}
+          />
+        </MapView>
+
+        {/* Map Overlay Info */}
+        <View style={styles.mapOverlay}>
+          <View style={styles.impactCard}>
+            <Text style={styles.impactTitle}>Estimated Impact</Text>
+            <View style={styles.impactRow}>
+              <Ionicons name="time" size={16} color={colors.textSecondary} />
+              <Text style={styles.impactText}>+{estimatedImpact.minutes} minutes</Text>
+            </View>
+            <View style={styles.impactRow}>
+              <Ionicons name="car" size={16} color={colors.textSecondary} />
+              <Text style={styles.impactText}>+{estimatedImpact.kilometers} km</Text>
+            </View>
+          </View>
         </View>
-        <View style={styles.privacyItem}>
-          <Ionicons name="checkmark-circle" size={16} color={colors.success} />
-          <Text style={styles.privacyItemText}>
-            No deviation alerts or enforced routing
-          </Text>
-        </View>
-        <View style={styles.privacyItem}>
-          <Ionicons name="checkmark-circle" size={16} color={colors.success} />
-          <Text style={styles.privacyItemText}>
-            No performance evaluation based on routes taken
-          </Text>
-        </View>
-        <View style={styles.privacyItem}>
-          <Ionicons name="checkmark-circle" size={16} color={colors.success} />
-          <Text style={styles.privacyItemText}>
-            Coarse GPS pings only (privacy-compliant)
-          </Text>
+      </View>
+
+      {/* Destination Info */}
+      <View style={styles.destinationCard}>
+        <View style={styles.destinationHeader}>
+          <Ionicons name="location" size={24} color={colors.primary} />
+          <View style={styles.destinationInfo}>
+            <Text style={styles.destinationTitle}>Delivery Destination</Text>
+            <Text style={styles.destinationAddress}>{destination.address}</Text>
+          </View>
         </View>
       </View>
 
       {/* Action Buttons */}
       <View style={styles.actionButtons}>
         <TouchableOpacity
-          style={[styles.actionButton, styles.deliveryButton]}
-          onPress={() => navigation.navigate('DeliveryConfirmation', {
-            parcelId: requestId,
-            requestId,
-          })}
+          style={[styles.button, styles.secondaryButton]}
+          onPress={handleOpenInGoogleMaps}
         >
-          <Ionicons name="cube" size={20} color={colors.textInverse} />
-          <Text style={styles.actionButtonText}>Proceed to Delivery</Text>
+          <Ionicons name="navigate" size={20} color={colors.primary} />
+          <Text style={styles.secondaryButtonText}>Open in Google Maps</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.button, styles.primaryButton]}
+          onPress={handleStartDelivery}
+        >
+          <Ionicons name="checkmark-circle" size={20} color={colors.textInverse} />
+          <Text style={styles.primaryButtonText}>Start Delivery</Text>
         </TouchableOpacity>
       </View>
-    </ScrollView>
+
+      {/* Privacy Statement */}
+      <View style={styles.privacyFooter}>
+        <Text style={styles.privacyFooterText}>
+          Navigation assistance is provided for convenience only. Route choice remains entirely with the driver and is never evaluated.
+        </Text>
+      </View>
+    </View>
   );
 }
 
@@ -325,213 +198,138 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
   },
-  loadingContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: colors.background,
-    padding: spacing.xl,
-  },
-  loadingText: {
-    ...typography.h3,
-    color: colors.textPrimary,
-    marginTop: spacing.md,
-    marginBottom: spacing.sm,
-    textAlign: 'center',
-  },
-  loadingSubtext: {
-    ...typography.body,
-    color: colors.textSecondary,
-    textAlign: 'center',
-  },
-  headerButton: {
+  privacyBanner: {
+    backgroundColor: colors.info + '10',
+    borderBottomWidth: 1,
+    borderBottomColor: colors.info + '20',
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
   },
-  headerButtonText: {
+  privacyContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  privacyText: {
+    ...typography.caption,
+    color: colors.info,
+    flex: 1,
+    marginLeft: spacing.xs,
+  },
+  privacyClose: {
+    padding: spacing.xs,
+  },
+  mapContainer: {
+    flex: 1,
+    position: 'relative',
+  },
+  map: {
+    flex: 1,
+  },
+  mapOverlay: {
+    position: 'absolute',
+    top: spacing.md,
+    right: spacing.md,
+  },
+  impactCard: {
+    backgroundColor: colors.surface,
+    borderRadius: borderRadius.md,
+    padding: spacing.md,
+    shadowColor: colors.shadow,
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.1,
+    shadowRadius: 3.84,
+    elevation: 5,
+  },
+  impactTitle: {
     ...typography.captionBold,
-    color: colors.primary,
+    color: colors.textPrimary,
+    marginBottom: spacing.xs,
+  },
+  impactRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: spacing.xs,
+  },
+  impactText: {
+    ...typography.caption,
+    color: colors.textSecondary,
+    marginLeft: spacing.xs,
   },
   destinationCard: {
     backgroundColor: colors.surface,
-    margin: spacing.lg,
-    padding: spacing.lg,
-    borderRadius: borderRadius.lg,
-    ...shadows.md,
+    margin: spacing.md,
+    borderRadius: borderRadius.md,
+    padding: spacing.md,
+    shadowColor: colors.shadow,
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.1,
+    shadowRadius: 3.84,
+    elevation: 5,
   },
   destinationHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: spacing.md,
+  },
+  destinationInfo: {
+    flex: 1,
+    marginLeft: spacing.md,
   },
   destinationTitle: {
     ...typography.bodyBold,
     color: colors.textPrimary,
-    marginLeft: spacing.sm,
+    marginBottom: spacing.xs,
   },
   destinationAddress: {
     ...typography.body,
-    color: colors.textPrimary,
-    lineHeight: 22,
-    marginBottom: spacing.md,
-  },
-  routeInfo: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    paddingTop: spacing.md,
-    borderTopWidth: 1,
-    borderTopColor: colors.borderLight,
-  },
-  routeInfoItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  routeInfoText: {
-    ...typography.captionBold,
-    color: colors.textPrimary,
-    marginLeft: spacing.xs,
-  },
-  privacyNotice: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.info + '20',
-    margin: spacing.lg,
-    marginTop: 0,
-    padding: spacing.md,
-    borderRadius: borderRadius.md,
-    borderLeftWidth: 4,
-    borderLeftColor: colors.info,
-  },
-  privacyNoticeText: {
-    ...typography.body,
-    color: colors.info,
-    marginLeft: spacing.sm,
-    flex: 1,
-    fontWeight: '600',
-  },
-  navigationOptions: {
-    margin: spacing.lg,
-    marginTop: 0,
-  },
-  sectionTitle: {
-    ...typography.h3,
-    color: colors.textPrimary,
-    marginBottom: spacing.md,
-  },
-  optionButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: spacing.lg,
-    borderRadius: borderRadius.lg,
-    marginBottom: spacing.md,
-    ...shadows.sm,
-  },
-  primaryOption: {
-    backgroundColor: colors.primary,
-  },
-  secondaryOption: {
-    backgroundColor: colors.surface,
-    borderWidth: 2,
-    borderColor: colors.border,
-  },
-  optionContent: {
-    flex: 1,
-    marginLeft: spacing.md,
-  },
-  optionTitle: {
-    ...typography.bodyBold,
-    color: colors.textInverse,
-    marginBottom: spacing.xs,
-  },
-  optionTitleSecondary: {
-    ...typography.bodyBold,
-    color: colors.textPrimary,
-    marginBottom: spacing.xs,
-  },
-  optionSubtitle: {
-    ...typography.caption,
-    color: colors.textInverse + 'CC',
-  },
-  optionSubtitleSecondary: {
-    ...typography.caption,
     color: colors.textSecondary,
-  },
-  mapContainer: {
-    margin: spacing.lg,
-    marginTop: 0,
-    backgroundColor: colors.surface,
-    borderRadius: borderRadius.lg,
-    overflow: 'hidden',
-    ...shadows.md,
-  },
-  mapHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: spacing.md,
-    backgroundColor: colors.surfaceSecondary,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  mapTitle: {
-    ...typography.bodyBold,
-    color: colors.textPrimary,
-  },
-  closeMapButton: {
-    padding: spacing.xs,
-  },
-  map: {
-    height: 300,
-  },
-  mapDisclaimer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: spacing.sm,
-    backgroundColor: colors.warning + '20',
-  },
-  mapDisclaimerText: {
-    ...typography.small,
-    color: colors.warning,
-    marginLeft: spacing.xs,
-    flex: 1,
-  },
-  privacySection: {
-    margin: spacing.lg,
-    marginTop: 0,
-    backgroundColor: colors.surface,
-    padding: spacing.lg,
-    borderRadius: borderRadius.lg,
-    ...shadows.sm,
-  },
-  privacyItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: spacing.sm,
-  },
-  privacyItemText: {
-    ...typography.caption,
-    color: colors.textSecondary,
-    marginLeft: spacing.sm,
-    flex: 1,
   },
   actionButtons: {
-    padding: spacing.lg,
-    paddingTop: 0,
+    flexDirection: 'row',
+    paddingHorizontal: spacing.md,
+    paddingBottom: spacing.md,
+    gap: spacing.md,
   },
-  actionButton: {
+  button: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    padding: spacing.md,
-    borderRadius: borderRadius.lg,
-    ...shadows.sm,
+    paddingVertical: spacing.md,
+    borderRadius: borderRadius.md,
+    gap: spacing.xs,
   },
-  deliveryButton: {
-    backgroundColor: colors.success,
+  primaryButton: {
+    backgroundColor: colors.primary,
   },
-  actionButtonText: {
+  secondaryButton: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  primaryButtonText: {
     ...typography.bodyBold,
     color: colors.textInverse,
-    marginLeft: spacing.sm,
+  },
+  secondaryButtonText: {
+    ...typography.bodyBold,
+    color: colors.primary,
+  },
+  privacyFooter: {
+    backgroundColor: colors.surfaceSecondary,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
+  privacyFooterText: {
+    ...typography.small,
+    color: colors.textTertiary,
+    textAlign: 'center',
   },
 });

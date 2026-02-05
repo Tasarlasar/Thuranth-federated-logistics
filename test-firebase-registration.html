@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Firebase Registration</title>
+    <script>
+        // Simple test to verify Firebase integration
+        async function testFirebaseRegistration() {
+            try {
+                console.log('🧪 Testing Firebase registration flow...');
+                
+                // Open the mobile app
+                window.open('http://localhost:19007', '_blank');
+                
+                console.log('✅ Mobile app opened - test the registration flow manually');
+                console.log('📋 Test Steps:');
+                console.log('1. Click "Register New Account"');
+                console.log('2. Enter email: test@driver.com');
+                console.log('3. Enter password: test123456');
+                console.log('4. Complete all 4 registration steps');
+                console.log('5. Verify automatic login works');
+                console.log('6. Check if notifications work');
+                
+            } catch (error) {
+                console.error('❌ Test failed:', error);
+            }
+        }
+        
+        // Auto-run test
+        window.onload = testFirebaseRegistration;
+    </script>
+</head>
+<body>
+    <h1>Firebase Registration Test</h1>
+    <p>Check the console and the opened mobile app window.</p>
+    <p>Test the complete registration flow:</p>
+    <ol>
+        <li>Click "Register New Account"</li>
+        <li>Enter email: test@driver.com</li>
+        <li>Enter password: test123456</li>
+        <li>Complete all 4 registration steps</li>
+        <li>Verify automatic login works</li>
+        <li>Check if notifications work</li>
+    </ol>
+</body>
+</html>

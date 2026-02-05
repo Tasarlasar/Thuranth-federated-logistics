@@ -6,10 +6,17 @@ interface User {
   id: string;
   firstName: string;
   lastName: string;
+  name: string;
   email: string;
   phone: string;
-  driverId: string;
-  partnerId: string;
+  vehicleId: string;
+  isInternal: boolean;
+  trustScore: number;
+  currentLocation: {
+    lat: number;
+    lng: number;
+    address: string;
+  };
 }
 
 interface AuthContextType {
@@ -19,7 +26,6 @@ interface AuthContextType {
   hasCompletedOnboarding: boolean;
   login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
-  refreshToken: () => Promise<void>;
   completeOnboarding: () => Promise<void>;
 }
 
@@ -41,16 +47,18 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const checkAuthStatus = async () => {
     try {
       const token = await SecureStore.getItemAsync('auth_token');
+      const userId = await SecureStore.getItemAsync('user_id');
       const onboardingComplete = await SecureStore.getItemAsync('onboarding_complete');
       
-      if (token) {
-        const userData = await api.getCurrentUser();
-        setUser(userData);
+      if (token && userId) {
+        const userData = await api.getCurrentUser(userId);
+        setUser(userData.driver);
         setHasCompletedOnboarding(onboardingComplete === 'true');
       }
     } catch (error) {
       console.error('Auth check failed:', error);
       await SecureStore.deleteItemAsync('auth_token');
+      await SecureStore.deleteItemAsync('user_id');
       await SecureStore.deleteItemAsync('onboarding_complete');
     } finally {
       setIsLoading(false);
@@ -61,8 +69,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
     try {
       setIsLoading(true);
       const response = await api.login(email, password);
+      
+      if (!response.success) {
+        throw new Error('Login failed');
+      }
+      
       await SecureStore.setItemAsync('auth_token', response.token);
-      setUser(response.user);
+      await SecureStore.setItemAsync('user_id', response.driver.id);
+      setUser(response.driver);
       
       // Check if user has completed onboarding
       const onboardingComplete = await SecureStore.getItemAsync('onboarding_complete');
@@ -77,21 +91,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const logout = async () => {
     try {
       await SecureStore.deleteItemAsync('auth_token');
+      await SecureStore.deleteItemAsync('user_id');
       await SecureStore.deleteItemAsync('onboarding_complete');
       setUser(null);
       setHasCompletedOnboarding(false);
     } catch (error) {
       console.error('Logout error:', error);
-    }
-  };
-
-  const refreshToken = async () => {
-    try {
-      const response = await api.refreshToken();
-      await SecureStore.setItemAsync('auth_token', response.token);
-    } catch (error) {
-      console.error('Token refresh failed:', error);
-      await logout();
     }
   };
 
@@ -111,7 +116,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
     hasCompletedOnboarding,
     login,
     logout,
-    refreshToken,
     completeOnboarding,
   };
 

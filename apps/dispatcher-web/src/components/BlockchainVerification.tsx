@@ -77,28 +77,28 @@ export function BlockchainVerification({ trackingId, className = '' }: Blockchai
 
     try {
       // Fetch parcel data
-      const parcelResponse = await fetch(`/api/blockchain/parcel/${trackingId}`);
+      const parcelResponse = await fetch(`/api/blockchain/parcels/${trackingId}`);
       if (parcelResponse.ok) {
         const parcelData = await parcelResponse.json();
         setBlockchainData(parcelData.data);
       }
 
       // Fetch history
-      const historyResponse = await fetch(`/api/blockchain/parcel/${trackingId}/history`);
+      const historyResponse = await fetch(`/api/blockchain/parcels/${trackingId}/history`);
       if (historyResponse.ok) {
         const historyData = await historyResponse.json();
         setHistory(historyData.data || []);
       }
 
       // Fetch verification
-      const verificationResponse = await fetch(`/api/blockchain/parcel/${trackingId}/verify`);
+      const verificationResponse = await fetch(`/api/blockchain/parcels/${trackingId}/verify`);
       if (verificationResponse.ok) {
         const verificationData = await verificationResponse.json();
         setVerification(verificationData.data);
       }
 
       // Fetch compliance report
-      const complianceResponse = await fetch(`/api/blockchain/parcel/${trackingId}/compliance`);
+      const complianceResponse = await fetch(`/api/blockchain/parcels/${trackingId}/compliance`);
       if (complianceResponse.ok) {
         const complianceData = await complianceResponse.json();
         setCompliance(complianceData.data);

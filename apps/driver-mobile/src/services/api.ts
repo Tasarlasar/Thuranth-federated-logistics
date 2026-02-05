@@ -3,25 +3,42 @@ import * as SecureStore from 'expo-secure-store';
 import NetInfo from '@react-native-community/netinfo';
 
 interface LoginResponse {
-  token: string;
-  user: {
+  success: boolean;
+  driver: {
     id: string;
     firstName: string;
     lastName: string;
+    name: string;
     email: string;
     phone: string;
-    driverId: string;
-    partnerId: string;
+    vehicleId: string;
+    isInternal: boolean;
+    trustScore: number;
+    currentLocation: {
+      lat: number;
+      lng: number;
+      address: string;
+    };
   };
+  token: string;
 }
 
 interface DriverStatus {
   isOnDuty: boolean;
+  currentStatus: string;
   currentLocation?: {
-    latitude: number;
-    longitude: number;
+    lat: number;
+    lng: number;
+    address: string;
   };
-  lastUpdated: string;
+  currentLoad?: {
+    weight: number;
+    volume: number;
+  };
+  capacity?: {
+    weight: number;
+    volume: number;
+  };
 }
 
 interface Route {
@@ -47,7 +64,7 @@ class ApiService {
 
   constructor() {
     this.client = axios.create({
-      baseURL: process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000/api',
+      baseURL: process.env.EXPO_PUBLIC_API_URL || 'http://localhost:19006/api',
       timeout: 10000,
     });
 
@@ -82,6 +99,18 @@ class ApiService {
     this.offlineStorageCallback = callback;
   }
 
+  // Generic GET method
+  async get(url: string): Promise<any> {
+    const response = await this.client.get(url);
+    return response.data;
+  }
+
+  // Generic POST method
+  async post(url: string, data?: any): Promise<any> {
+    const response = await this.client.post(url, data);
+    return response.data;
+  }
+
   private async isOnline(): Promise<boolean> {
     const netInfo = await NetInfo.fetch();
     return netInfo.isConnected === true;
@@ -89,42 +118,38 @@ class ApiService {
 
   // Authentication
   async login(email: string, password: string): Promise<LoginResponse> {
-    const response: AxiosResponse<LoginResponse> = await this.client.post('/auth/login', {
+    const response: AxiosResponse<LoginResponse> = await this.client.post('/driver/login', {
       email,
       password,
     });
     return response.data;
   }
 
-  async refreshToken(): Promise<{ token: string }> {
-    const response = await this.client.post('/auth/refresh');
-    return response.data;
-  }
-
-  async getCurrentUser() {
-    const response = await this.client.get('/auth/me');
+  async getCurrentUser(driverId: string) {
+    const response = await this.client.get(`/driver/profile/${driverId}`);
     return response.data;
   }
 
   // Driver Status
   async getDriverStatus(driverId: string): Promise<DriverStatus> {
-    const response = await this.client.get(`/drivers/${driverId}/status`);
-    return response.data;
+    const response = await this.client.get(`/driver/${driverId}/status`);
+    return response.data.status;
   }
 
   async updateDriverStatus(driverId: string, status: 'ON_DUTY' | 'OFF_DUTY'): Promise<void> {
-    await this.client.patch(`/drivers/${driverId}/status`, { status });
+    await this.client.post(`/driver/${driverId}/status`, { status });
   }
 
   async updateDriverLocation(driverId: string, location: { latitude: number; longitude: number }): Promise<void> {
-    await this.client.patch(`/drivers/${driverId}/location`, location);
+    // This would be implemented when location tracking is needed
+    console.log('Location update:', { driverId, location });
   }
 
   // Routes and Deliveries
   async getCurrentRoute(driverId: string): Promise<Route | null> {
     try {
-      const response = await this.client.get(`/drivers/${driverId}/current-route`);
-      return response.data;
+      // For now, return null as route management is not fully implemented
+      return null;
     } catch (error) {
       if (axios.isAxiosError(error) && error.response?.status === 404) {
         return null;
@@ -133,12 +158,20 @@ class ApiService {
     }
   }
 
-  // Assistance Requests
-  async respondToAssistanceRequest(requestId: string, response: 'ACCEPT' | 'ESCALATE'): Promise<void> {
-    await this.client.post(`/assistance-requests/${requestId}/respond`, {
+  // Notifications and Assistance Requests
+  async getNotifications(driverId: string) {
+    const response = await this.client.get(`/v1/notifications?driverId=${driverId}`);
+    return response.data;
+  }
+
+  async respondToAssistanceRequest(requestId: string, response: 'ACCEPT' | 'ESCALATE', driverId?: string): Promise<any> {
+    const requestBody = {
       response,
-      timestamp: new Date().toISOString(),
-    });
+      driverId: driverId || 'driver-001' // fallback for testing
+    };
+    
+    const apiResponse = await this.client.post(`/v1/notifications/${requestId}/accept`, requestBody);
+    return apiResponse.data;
   }
 
   // Delivery Confirmation with Offline Support

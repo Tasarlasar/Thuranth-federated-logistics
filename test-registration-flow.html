@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Registration Flow</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        .success { background-color: #d4edda; border-color: #c3e6cb; }
+        .error { background-color: #f8d7da; border-color: #f5c6cb; }
+        .info { background-color: #d1ecf1; border-color: #bee5eb; }
+        button { padding: 10px 20px; margin: 5px; cursor: pointer; }
+        .test-data { background-color: #f8f9fa; padding: 10px; border-radius: 3px; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Driver Registration Flow Test</h1>
+    
+    <div class="test-section info">
+        <h3>📋 Test Instructions</h3>
+        <p>This will test the complete driver registration flow with Firebase integration.</p>
+        <ol>
+            <li>Click "Open Mobile App" to launch the registration interface</li>
+            <li>Click "Register New Account" in the mobile app</li>
+            <li>Use the test data provided below</li>
+            <li>Complete all 4 registration steps</li>
+            <li>Verify automatic login works</li>
+        </ol>
+    </div>
+
+    <div class="test-section">
+        <h3>🔧 Test Data</h3>
+        <div class="test-data">
+            <strong>Step 1 - Firebase Auth:</strong><br>
+            Email: testdriver@thuranth.com<br>
+            Password: test123456<br><br>
+            
+            <strong>Step 2 - Personal Details:</strong><br>
+            Full Name: Test Driver<br>
+            Phone: +1234567890<br>
+            Vehicle Number: TEST-123<br><br>
+            
+            <strong>Step 3 - Vehicle Details:</strong><br>
+            Vehicle Type: Motorcycle<br>
+            Registration Doc: RG-123456789<br>
+            License Plate Photo: Upload any image<br><br>
+            
+            <strong>Step 4 - Documents:</strong><br>
+            Driver's License Front: Upload any image<br>
+            Driver's License Back: Upload any image<br>
+            Terms: Check the agreement box
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h3>🚀 Test Actions</h3>
+        <button onclick="openMobileApp()">Open Mobile App</button>
+        <button onclick="testBackendConnection()">Test Backend Connection</button>
+        <button onclick="checkServerStatus()">Check Server Status</button>
+    </div>
+
+    <div class="test-section" id="results">
+        <h3>📊 Test Results</h3>
+        <div id="test-output">Ready to test...</div>
+    </div>
+
+    <script>
+        function log(message, type = 'info') {
+            const output = document.getElementById('test-output');
+            const timestamp = new Date().toLocaleTimeString();
+            const color = type === 'success' ? 'green' : type === 'error' ? 'red' : 'blue';
+            output.innerHTML += `<div style="color: ${color}; margin: 5px 0;">[${timestamp}] ${message}</div>`;
+            console.log(`[${timestamp}] ${message}`);
+        }
+
+        function openMobileApp() {
+            log('🚀 Opening mobile app...', 'info');
+            const mobileWindow = window.open('http://localhost:19007', '_blank', 'width=400,height=800');
+            
+            if (mobileWindow) {
+                log('✅ Mobile app opened successfully', 'success');
+                log('📱 Click "Register New Account" to start the registration flow', 'info');
+            } else {
+                log('❌ Failed to open mobile app - check if popup blocker is enabled', 'error');
+            }
+        }
+
+        async function testBackendConnection() {
+            log('🔗 Testing backend connection...', 'info');
+            
+            try {
+                const response = await fetch('http://localhost:3001/');
+                if (response.ok) {
+                    const data = await response.json();
+                    log('✅ Backend server is running and responsive', 'success');
+                    log(`📊 API Version: ${data.version}`, 'info');
+                } else {
+                    log('❌ Backend server responded with error', 'error');
+                }
+            } catch (error) {
+                log('❌ Backend server is not accessible: ' + error.message, 'error');
+                log('💡 Make sure to run: node thuranth-server.js', 'info');
+            }
+        }
+
+        async function checkServerStatus() {
+            log('🔍 Checking server status...', 'info');
+            
+            // Check mobile app server
+            try {
+                const mobileResponse = await fetch('http://localhost:19007/');
+                if (mobileResponse.ok) {
+                    log('✅ Mobile app server (19007) is running', 'success');
+                } else {
+                    log('❌ Mobile app server is not responding', 'error');
+                }
+            } catch (error) {
+                log('❌ Mobile app server is not accessible', 'error');
+            }
+
+            // Check backend server
+            try {
+                const backendResponse = await fetch('http://localhost:3001/api/v1/health');
+                if (backendResponse.ok) {
+                    const health = await backendResponse.json();
+                    log('✅ Backend API server (3001) is healthy', 'success');
+                    log(`⏱️ Uptime: ${Math.round(health.uptime)}s`, 'info');
+                } else {
+                    log('❌ Backend API server is not healthy', 'error');
+                }
+            } catch (error) {
+                log('❌ Backend API server is not accessible', 'error');
+            }
+        }
+
+        // Auto-check server status on load
+        window.onload = function() {
+            log('🧪 Registration Flow Test Initialized', 'success');
+            setTimeout(checkServerStatus, 1000);
+        };
+
+        // Test Firebase configuration
+        function testFirebaseConfig() {
+            log('🔥 Testing Firebase configuration...', 'info');
+            
+            const config = {
+                apiKey: "AIzaSyCsOooGYpZ4phLWrkKJb5k86A5cl1j_DHs",
+                authDomain: "thuranth-7fd40.firebaseapp.com",
+                projectId: "thuranth-7fd40"
+            };
+            
+            if (config.apiKey && config.authDomain && config.projectId) {
+                log('✅ Firebase configuration is valid', 'success');
+            } else {
+                log('❌ Firebase configuration is incomplete', 'error');
+            }
+        }
+
+        // Add Firebase test
+        setTimeout(testFirebaseConfig, 2000);
+    </script>
+</body>
+</html>

@@ -7,6 +7,7 @@ import { VehicleMap } from './pages/VehicleMap';
 import { Analytics } from './pages/Analytics';
 import { Configuration } from './pages/Configuration';
 import { Warehouse } from './pages/Warehouse';
+import { FleetManagement } from './pages/FleetManagement';
 import { Login } from './pages/Login';
 import { useAuth } from './hooks/useAuth';
 import { WebSocketProvider } from './providers/WebSocketProvider';
@@ -34,6 +35,7 @@ function App() {
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/decisions" element={<DecisionCenter />} />
           <Route path="/warehouse" element={<Warehouse />} />
+          <Route path="/fleet" element={<FleetManagement />} />
           <Route path="/map" element={<VehicleMap />} />
           <Route path="/analytics" element={<Analytics />} />
           <Route path="/configuration" element={<Configuration />} />

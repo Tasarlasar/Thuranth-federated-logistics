@@ -1,10 +1,11 @@
 import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
-import { io, Socket } from 'socket.io-client';
 import { useAuth } from './AuthProvider';
+import { api } from '../services/api';
 
 interface AssistanceRequest {
   id: string;
   parcelId: string;
+  trackingNumber: string;
   destination: {
     address: string;
     latitude: number;
@@ -21,6 +22,16 @@ interface AssistanceRequest {
   };
   blockchainVerificationId: string;
   createdAt: string;
+  mlScore?: {
+    confidence: number;
+    factors: {
+      distance: number;
+      capacity: number;
+      trustScore: number;
+      zoneFamiliarity: number;
+      slaFeasibility: number;
+    };
+  };
 }
 
 interface WebSocketContextType {
@@ -37,78 +48,106 @@ interface WebSocketProviderProps {
 }
 
 export function WebSocketProvider({ children }: WebSocketProviderProps) {
-  const [socket, setSocket] = useState<Socket | null>(null);
-  const [isConnected, setIsConnected] = useState(false);
+  const [isConnected, setIsConnected] = useState(true); // Assume connected for polling
   const [assistanceRequests, setAssistanceRequests] = useState<AssistanceRequest[]>([]);
   const { user, isAuthenticated } = useAuth();
 
   useEffect(() => {
     if (isAuthenticated && user) {
-      initializeSocket();
+      startPolling();
     } else {
-      disconnectSocket();
+      stopPolling();
     }
 
     return () => {
-      disconnectSocket();
+      stopPolling();
     };
   }, [isAuthenticated, user]);
 
-  const initializeSocket = () => {
-    const newSocket = io(process.env.EXPO_PUBLIC_WS_URL || 'ws://localhost:3001', {
-      auth: {
-        userId: user?.id,
-        userType: 'driver',
-      },
-      transports: ['websocket'],
-      timeout: 5000,
-    });
+  let pollingInterval: NodeJS.Timeout | null = null;
 
-    newSocket.on('connect', () => {
-      console.log('WebSocket connected');
-      setIsConnected(true);
-    });
-
-    newSocket.on('disconnect', () => {
-      console.log('WebSocket disconnected');
-      setIsConnected(false);
-    });
-
-    newSocket.on('assistance_request', (request: AssistanceRequest) => {
-      console.log('Received assistance request:', request);
-      setAssistanceRequests(prev => [...prev, request]);
-    });
-
-    newSocket.on('request_cancelled', (requestId: string) => {
-      console.log('Request cancelled:', requestId);
-      setAssistanceRequests(prev => prev.filter(req => req.id !== requestId));
-    });
-
-    newSocket.on('connect_error', (error) => {
-      console.error('WebSocket connection error:', error);
-      setIsConnected(false);
-    });
-
-    setSocket(newSocket);
+  const startPolling = () => {
+    // Initial fetch
+    fetchNotifications();
+    
+    // Set up polling every 15 seconds
+    pollingInterval = setInterval(() => {
+      fetchNotifications();
+    }, 15000);
   };
 
-  const disconnectSocket = () => {
-    if (socket) {
-      socket.disconnect();
-      setSocket(null);
+  const stopPolling = () => {
+    if (pollingInterval) {
+      clearInterval(pollingInterval);
+      pollingInterval = null;
     }
-    setIsConnected(false);
     setAssistanceRequests([]);
   };
 
-  const sendResponse = (requestId: string, response: 'ACCEPT' | 'ESCALATE') => {
-    if (socket && isConnected) {
-      socket.emit('assistance_response', {
-        requestId,
+  const fetchNotifications = async () => {
+    if (!user?.id) return;
+    
+    try {
+      const response = await api.get(`/v1/notifications?driverId=${user.id}`);
+      if (response.success && response.notifications) {
+        // Transform server notifications to match our interface
+        const transformedRequests = response.notifications.map((notification: any) => ({
+          id: notification.id,
+          parcelId: notification.parcelId,
+          trackingNumber: notification.trackingNumber,
+          destination: {
+            address: notification.destination?.address || 'Address not available',
+            latitude: notification.destination?.latitude || 0,
+            longitude: notification.destination?.longitude || 0,
+          },
+          carrierName: notification.carrierName || 'External Partner',
+          estimatedImpact: {
+            additionalMinutes: notification.estimatedImpact?.additionalMinutes || 0,
+            additionalKilometers: notification.estimatedImpact?.additionalKilometers || 0,
+          },
+          dispatcherContact: {
+            name: notification.dispatcherContact?.name || 'Dispatcher',
+            phone: notification.dispatcherContact?.phone || '+91-XXXX-XXXX',
+          },
+          blockchainVerificationId: notification.blockchainVerificationId || '',
+          createdAt: notification.createdAt,
+          mlScore: notification.mlScore,
+        }));
+        
+        setAssistanceRequests(transformedRequests);
+        setIsConnected(true);
+      }
+    } catch (error) {
+      console.error('Error fetching notifications:', error);
+      setIsConnected(false);
+    }
+  };
+
+  const sendResponse = async (requestId: string, response: 'ACCEPT' | 'ESCALATE') => {
+    try {
+      console.log(`Responding to notification ${requestId} with ${response}`);
+      
+      const apiResponse = await api.post(`/v1/notifications/${requestId}/accept`, {
         response,
         driverId: user?.id,
-        timestamp: new Date().toISOString(),
       });
+      
+      console.log('API Response:', apiResponse);
+      
+      if (apiResponse.success) {
+        // Remove the notification from local state
+        setAssistanceRequests(prev => prev.filter(req => req.id !== requestId));
+        
+        // Refresh notifications to get updated state
+        setTimeout(() => {
+          fetchNotifications();
+        }, 1000);
+      } else {
+        throw new Error(apiResponse.error || 'Failed to process response');
+      }
+    } catch (error) {
+      console.error('Error responding to notification:', error);
+      throw error;
     }
   };
 

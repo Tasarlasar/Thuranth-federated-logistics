@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Driver Profile</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#13ec5b",
+                        "primary-dark": "#0fae43",
+                        "secondary": "#581c87", // Deep Purple for accents
+                        "background-light": "#f6f8f6",
+                        "background-dark": "#102216",
+                        "surface-light": "#ffffff",
+                        "surface-dark": "#1a3324",
+                        "text-main-light": "#0d1b12",
+                        "text-main-dark": "#e0e7e3",
+                        "text-sub-light": "#4c9a66",
+                        "text-sub-dark": "#8fc2a3",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.5rem",
+                        "lg": "1rem",
+                        "xl": "1.5rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark font-display min-h-screen flex flex-col items-center">
+<div class="relative w-full max-w-md mx-auto flex flex-col min-h-screen overflow-hidden bg-background-light dark:bg-background-dark">
+<!-- Top App Bar -->
+<div class="flex items-center px-4 py-3 justify-between sticky top-0 z-10 bg-background-light/90 dark:bg-background-dark/90 backdrop-blur-md">
+<div class="flex size-10 shrink-0 items-center justify-center rounded-full active:bg-black/5 dark:active:bg-white/10 cursor-pointer transition-colors">
+<span class="material-symbols-outlined text-text-main-light dark:text-text-main-dark text-[24px]">arrow_back</span>
+</div>
+<h2 class="text-text-main-light dark:text-text-main-dark text-lg font-bold leading-tight tracking-[-0.015em]">Driver Profile</h2>
+<div class="size-10 shrink-0"></div> <!-- Spacer for centering -->
+</div>
+<!-- Profile Header -->
+<div class="flex flex-col items-center pt-4 pb-6 px-4">
+<div class="relative mb-4">
+<div class="bg-center bg-no-repeat bg-cover rounded-full h-32 w-32 shadow-lg ring-4 ring-primary/20 dark:ring-primary/10" data-alt="Professional driver portrait smiling in uniform" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuDkVi5F4gPu66O3VdXZ9SKrj9tV22Zgdz7bjrhzO1L2YrKmh8OX0R6fSWiESJmTvRRHRg7hW4DfQb8gYvar1pRhxMZfgWuTCoD-w1edNGIWxSO8rRLGn9_o_KOqhZZ24XIjPpFp5R7URKcvT1K8XbQ_Tk38Wi6Nu6cStUuv1hE1exMf3vSmBbyOBF_rzYwQ_BW8wwjBEZRvGyClNhgC9xQoCi_qRsnJDfbXBP1JySS3LWK8z5xJWMQ07zBNxvhEQH5YxD5UtHP5EvL8");'>
+</div>
+<div class="absolute bottom-1 right-1 bg-primary text-background-dark rounded-full p-1.5 border-4 border-background-light dark:border-background-dark shadow-sm">
+<span class="material-symbols-outlined text-[16px] font-bold block">check</span>
+</div>
+</div>
+<h1 class="text-text-main-light dark:text-text-main-dark text-2xl font-bold leading-tight mb-1 text-center">Alex Driver</h1>
+<p class="text-text-sub-light dark:text-text-sub-dark text-sm font-medium text-center bg-primary/10 dark:bg-primary/5 px-3 py-1 rounded-full">ID: #8839-L</p>
+</div>
+<!-- Stats Section -->
+<div class="px-4 pb-6 w-full">
+<div class="grid grid-cols-2 gap-4">
+<!-- Stat Card 1 -->
+<div class="flex flex-col gap-2 rounded-2xl p-5 bg-surface-light dark:bg-surface-dark shadow-sm border border-gray-100 dark:border-gray-800">
+<div class="flex items-center gap-2 text-text-sub-light dark:text-text-sub-dark mb-1">
+<span class="material-symbols-outlined text-[20px]">local_shipping</span>
+<span class="text-xs font-semibold uppercase tracking-wider">Completed</span>
+</div>
+<p class="text-text-main-light dark:text-text-main-dark text-3xl font-extrabold leading-none">1,248</p>
+<p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Total Deliveries</p>
+</div>
+<!-- Stat Card 2 -->
+<div class="flex flex-col gap-2 rounded-2xl p-5 bg-surface-light dark:bg-surface-dark shadow-sm border border-gray-100 dark:border-gray-800">
+<div class="flex items-center gap-2 text-secondary dark:text-[#a78bfa] mb-1">
+<span class="material-symbols-outlined text-[20px]">trending_up</span>
+<span class="text-xs font-semibold uppercase tracking-wider">Efficiency</span>
+</div>
+<p class="text-text-main-light dark:text-text-main-dark text-3xl font-extrabold leading-none">98%</p>
+<p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Top 5% of drivers</p>
+</div>
+</div>
+</div>
+<!-- Menu List -->
+<div class="flex flex-col px-4 gap-3 pb-8 flex-1">
+<p class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider px-2 mb-1">Account &amp; Settings</p>
+<!-- Vehicle Info -->
+<button class="flex items-center gap-4 p-4 rounded-xl bg-surface-light dark:bg-surface-dark active:scale-[0.99] transition-transform shadow-sm border border-gray-100 dark:border-gray-800 w-full text-left group">
+<div class="flex items-center justify-center rounded-lg bg-primary/10 text-primary-dark dark:text-primary shrink-0 size-12 group-hover:bg-primary group-hover:text-background-dark transition-colors">
+<span class="material-symbols-outlined text-[24px]">directions_car</span>
+</div>
+<div class="flex-1 min-w-0">
+<p class="text-text-main-light dark:text-text-main-dark text-base font-semibold truncate">Vehicle Information</p>
+<p class="text-sm text-gray-500 dark:text-gray-400 truncate">Ford Transit Connect • XJ-92-KL</p>
+</div>
+<span class="material-symbols-outlined text-gray-400 dark:text-gray-500">chevron_right</span>
+</button>
+<!-- App Settings -->
+<button class="flex items-center gap-4 p-4 rounded-xl bg-surface-light dark:bg-surface-dark active:scale-[0.99] transition-transform shadow-sm border border-gray-100 dark:border-gray-800 w-full text-left group">
+<div class="flex items-center justify-center rounded-lg bg-secondary/10 text-secondary dark:text-[#a78bfa] shrink-0 size-12 group-hover:bg-secondary group-hover:text-white transition-colors">
+<span class="material-symbols-outlined text-[24px]">settings</span>
+</div>
+<div class="flex-1 min-w-0">
+<p class="text-text-main-light dark:text-text-main-dark text-base font-semibold truncate">App Settings</p>
+<p class="text-sm text-gray-500 dark:text-gray-400 truncate">Notifications, Navigation preferences</p>
+</div>
+<span class="material-symbols-outlined text-gray-400 dark:text-gray-500">chevron_right</span>
+</button>
+<!-- Help & Support -->
+<button class="flex items-center gap-4 p-4 rounded-xl bg-surface-light dark:bg-surface-dark active:scale-[0.99] transition-transform shadow-sm border border-gray-100 dark:border-gray-800 w-full text-left group">
+<div class="flex items-center justify-center rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 shrink-0 size-12 group-hover:bg-blue-500 group-hover:text-white transition-colors">
+<span class="material-symbols-outlined text-[24px]">support_agent</span>
+</div>
+<div class="flex-1 min-w-0">
+<p class="text-text-main-light dark:text-text-main-dark text-base font-semibold truncate">Help &amp; Support</p>
+<p class="text-sm text-gray-500 dark:text-gray-400 truncate">FAQs, Contact Dispatch</p>
+</div>
+<span class="material-symbols-outlined text-gray-400 dark:text-gray-500">chevron_right</span>
+</button>
+<!-- Spacer -->
+<div class="h-4"></div>
+<!-- Logout -->
+<button class="flex items-center justify-center gap-2 p-4 rounded-xl border border-red-200 dark:border-red-900/30 text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/10 active:bg-red-100 dark:active:bg-red-900/20 w-full mt-auto font-semibold transition-colors">
+<span class="material-symbols-outlined text-[20px]">logout</span>
+                Logout
+            </button>
+<div class="text-center text-xs text-gray-400 dark:text-gray-600 py-4">
+                Driver App v4.2.0 (Build 8392)
+            </div>
+</div>
+</div>
+</body></html>

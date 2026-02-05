@@ -1,0 +1,46 @@
+[
+  {
+    "id": "driver-1770262422348",
+    "firebaseUid": "test-uid",
+    "name": "Test Driver",
+    "phone": "+1234567890",
+    "email": "test@test.com",
+    "vehicleId": "vehicle-1770262422348",
+    "vehicleNumber": "TEST-123",
+    "vehicleType": "motorcycle",
+    "currentLocation": {
+      "lat": 12.9716,
+      "lng": 77.5946,
+      "address": "Bangalore, India"
+    },
+    "trustScore": 1,
+    "capacity": {
+      "weight": 15,
+      "volume": 20
+    },
+    "currentLoad": {
+      "weight": 0,
+      "volume": 0
+    },
+    "zoneFamiliarity": [
+      "Bangalore Central",
+      "Koramangala",
+      "Indiranagar"
+    ],
+    "status": "AVAILABLE",
+    "deliveryHistory": {
+      "totalDeliveries": 0,
+      "onTimeRate": 1,
+      "customerRating": 5
+    },
+    "isInternal": true,
+    "verified": true,
+    "documents": {
+      "licensePlatePhoto": null,
+      "licenseFront": null,
+      "licenseBack": null
+    },
+    "registeredAt": "2026-02-05T03:33:42.349Z",
+    "lastLogin": "2026-02-05T03:33:42.349Z"
+  }
+]

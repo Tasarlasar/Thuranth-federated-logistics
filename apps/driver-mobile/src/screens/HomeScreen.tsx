@@ -8,7 +8,6 @@ import {
   Alert,
   TouchableOpacity,
 } from 'react-native';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusCard } from '../components/StatusCard';
 import { RouteCard } from '../components/RouteCard';
@@ -17,47 +16,95 @@ import { LocationTracker } from '../components/LocationTracker';
 import { SyncStatusCard } from '../components/SyncStatusCard';
 import { useAuth } from '../hooks/useAuth';
 import { useLocation } from '../hooks/useLocation';
-import { useWebSocket } from '../hooks/useWebSocket';
 import { api } from '../services/api';
-import { colors, spacing, typography } from '../theme';
+import { colors, spacing, typography, borderRadius } from '../theme';
 
 export function HomeScreen() {
   const [refreshing, setRefreshing] = useState(false);
+  const [driverStatus, setDriverStatus] = useState<any>(null);
+  const [currentRoute, setCurrentRoute] = useState<any>(null);
+  const [notifications, setNotifications] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isConnected, setIsConnected] = useState(true);
+  
   const { user } = useAuth();
   const { location, startTracking, stopTracking, isTracking } = useLocation();
-  const { isConnected, assistanceRequests } = useWebSocket();
-  const queryClient = useQueryClient();
 
-  const { data: driverStatus, isLoading } = useQuery({
-    queryKey: ['driver-status', user?.id],
-    queryFn: () => api.getDriverStatus(user?.id || ''),
-    enabled: !!user?.id,
-    refetchInterval: 30000, // Refresh every 30 seconds
-  });
+  // Fetch driver status
+  const fetchDriverStatus = async () => {
+    if (!user?.id) return;
+    
+    try {
+      const response = await api.get(`/driver/${user.id}/status`);
+      if (response.success) {
+        setDriverStatus(response.data);
+      }
+    } catch (error) {
+      console.error('Error fetching driver status:', error);
+    }
+  };
 
-  const { data: currentRoute } = useQuery({
-    queryKey: ['current-route', user?.id],
-    queryFn: () => api.getCurrentRoute(user?.id || ''),
-    enabled: !!user?.id && driverStatus?.isOnDuty,
-    refetchInterval: 15000, // Refresh every 15 seconds when on duty
-  });
+  // Fetch driver notifications
+  const fetchNotifications = async () => {
+    if (!user?.id) return;
+    
+    try {
+      const response = await api.get(`/v1/notifications?driverId=${user.id}`);
+      if (response.success) {
+        setNotifications(response.notifications || []);
+      }
+    } catch (error) {
+      console.error('Error fetching notifications:', error);
+    }
+  };
 
-  const updateStatusMutation = useMutation({
-    mutationFn: (status: 'ON_DUTY' | 'OFF_DUTY') => 
-      api.updateDriverStatus(user?.id || '', status),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['driver-status'] });
-    },
-  });
+  // Fetch current route (if on duty)
+  const fetchCurrentRoute = async () => {
+    if (!user?.id || !driverStatus?.isOnDuty) return;
+    
+    try {
+      // Mock current route for now - can be enhanced later
+      setCurrentRoute(null);
+    } catch (error) {
+      console.error('Error fetching current route:', error);
+    }
+  };
 
-  const respondToAssistanceMutation = useMutation({
-    mutationFn: ({ requestId, response }: { requestId: string; response: 'ACCEPT' | 'ESCALATE' }) =>
-      api.respondToAssistanceRequest(requestId, response),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['current-route'] });
-    },
-  });
+  // Initial data load
+  useEffect(() => {
+    const loadData = async () => {
+      setIsLoading(true);
+      await Promise.all([
+        fetchDriverStatus(),
+        fetchNotifications(),
+      ]);
+      setIsLoading(false);
+    };
 
+    if (user?.id) {
+      loadData();
+    }
+  }, [user?.id]);
+
+  // Fetch route when status changes
+  useEffect(() => {
+    if (driverStatus?.isOnDuty) {
+      fetchCurrentRoute();
+    }
+  }, [driverStatus?.isOnDuty]);
+
+  // Auto-refresh notifications every 15 seconds
+  useEffect(() => {
+    const interval = setInterval(() => {
+      if (user?.id && !refreshing) {
+        fetchNotifications();
+      }
+    }, 15000);
+
+    return () => clearInterval(interval);
+  }, [user?.id, refreshing]);
+
+  // Handle location tracking based on duty status
   useEffect(() => {
     if (driverStatus?.isOnDuty && !isTracking) {
       startTracking();
@@ -66,7 +113,9 @@ export function HomeScreen() {
     }
   }, [driverStatus?.isOnDuty, isTracking, startTracking, stopTracking]);
 
-  const handleStatusToggle = () => {
+  const handleStatusToggle = async () => {
+    if (!user?.id) return;
+    
     const newStatus = driverStatus?.isOnDuty ? 'OFF_DUTY' : 'ON_DUTY';
     
     if (newStatus === 'OFF_DUTY' && currentRoute?.parcels?.length > 0) {
@@ -85,19 +134,56 @@ export function HomeScreen() {
         { text: 'Cancel', style: 'cancel' },
         {
           text: 'Confirm',
-          onPress: () => updateStatusMutation.mutate(newStatus),
+          onPress: async () => {
+            try {
+              const response = await api.post(`/driver/${user.id}/status`, { status: newStatus });
+              if (response.success) {
+                setDriverStatus(response.data);
+              }
+            } catch (error) {
+              console.error('Error updating status:', error);
+              Alert.alert('Error', 'Failed to update status. Please try again.');
+            }
+          },
         },
       ]
     );
   };
 
-  const handleAssistanceResponse = (requestId: string, response: 'ACCEPT' | 'ESCALATE') => {
-    respondToAssistanceMutation.mutate({ requestId, response });
+  const handleAssistanceResponse = async (requestId: string, response: 'ACCEPT' | 'ESCALATE') => {
+    try {
+      const apiResponse = await api.post(`/v1/notifications/${requestId}/accept`, {
+        response,
+        driverId: user?.id,
+      });
+      
+      if (apiResponse.success) {
+        // Remove the notification from local state
+        setNotifications(prev => prev.filter(n => n.id !== requestId));
+        
+        if (response === 'ACCEPT') {
+          Alert.alert('Success', 'Pickup request accepted! You can now proceed to collect the parcel.');
+        } else {
+          Alert.alert('Escalated', 'Request has been escalated to dispatcher for review.');
+        }
+        
+        // Refresh data
+        await fetchNotifications();
+        await fetchDriverStatus();
+      }
+    } catch (error) {
+      console.error('Error responding to assistance request:', error);
+      Alert.alert('Error', 'Failed to respond to request. Please try again.');
+    }
   };
 
   const onRefresh = async () => {
     setRefreshing(true);
-    await queryClient.invalidateQueries();
+    await Promise.all([
+      fetchDriverStatus(),
+      fetchNotifications(),
+      fetchCurrentRoute(),
+    ]);
     setRefreshing(false);
   };
 
@@ -119,7 +205,7 @@ export function HomeScreen() {
       {/* Header */}
       <View style={styles.header}>
         <View>
-          <Text style={styles.greeting}>Hello, {user?.firstName}!</Text>
+          <Text style={styles.greeting}>Hello, {user?.firstName || user?.name || 'Driver'}!</Text>
           <Text style={styles.subtitle}>
             {driverStatus?.isOnDuty ? 'You are on duty' : 'You are off duty'}
           </Text>
@@ -143,20 +229,52 @@ export function HomeScreen() {
       <StatusCard
         isOnDuty={driverStatus?.isOnDuty || false}
         onToggle={handleStatusToggle}
-        isLoading={updateStatusMutation.isLoading}
+        isLoading={false}
         location={location}
         parcelsCount={currentRoute?.parcels?.length || 0}
       />
 
       {/* Assistance Requests */}
-      {assistanceRequests.map((request) => (
+      {notifications.map((notification) => (
         <ConsolidationRequest
-          key={request.id}
-          request={request}
+          key={notification.id}
+          request={{
+            id: notification.id,
+            parcelId: notification.parcelId,
+            trackingNumber: notification.trackingNumber,
+            destination: {
+              address: notification.destination?.address || 'Address not available',
+              latitude: notification.destination?.latitude || 0,
+              longitude: notification.destination?.longitude || 0,
+            },
+            carrierName: notification.carrierName || 'External Partner',
+            estimatedImpact: {
+              additionalMinutes: notification.estimatedImpact?.additionalMinutes || 0,
+              additionalKilometers: notification.estimatedImpact?.additionalKilometers || 0,
+            },
+            dispatcherContact: {
+              name: notification.dispatcherContact?.name || 'Dispatcher',
+              phone: notification.dispatcherContact?.phone || '+91-XXXX-XXXX',
+            },
+            blockchainVerificationId: notification.blockchainVerificationId || '',
+            createdAt: notification.createdAt,
+            mlScore: notification.mlScore,
+          }}
           onRespond={handleAssistanceResponse}
-          isLoading={respondToAssistanceMutation.isLoading}
+          isLoading={false}
         />
       ))}
+
+      {/* No notifications message */}
+      {notifications.length === 0 && driverStatus?.isOnDuty && (
+        <View style={styles.noNotificationsContainer}>
+          <Ionicons name="notifications-off" size={48} color={colors.textTertiary} />
+          <Text style={styles.noNotificationsTitle}>No assistance requests</Text>
+          <Text style={styles.noNotificationsText}>
+            You'll be notified when there are parcels that need your help for delivery.
+          </Text>
+        </View>
+      )}
 
       {/* Current Route */}
       {driverStatus?.isOnDuty && currentRoute && (
@@ -288,5 +406,24 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
     marginTop: spacing.xs,
     textAlign: 'center',
+  },
+  noNotificationsContainer: {
+    alignItems: 'center',
+    padding: spacing.xl,
+    margin: spacing.lg,
+    backgroundColor: colors.surface,
+    borderRadius: borderRadius.lg,
+  },
+  noNotificationsTitle: {
+    ...typography.bodyBold,
+    color: colors.textPrimary,
+    marginTop: spacing.md,
+    marginBottom: spacing.xs,
+  },
+  noNotificationsText: {
+    ...typography.caption,
+    color: colors.textSecondary,
+    textAlign: 'center',
+    lineHeight: 18,
   },
 });

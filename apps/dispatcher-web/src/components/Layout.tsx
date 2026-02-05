@@ -10,6 +10,7 @@ import {
   User,
   LogOut,
   Package,
+  Truck,
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { useWebSocket } from '../hooks/useWebSocket';
@@ -28,6 +29,7 @@ export function Layout({ children }: LayoutProps) {
     { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
     { name: 'Decision Center', href: '/decisions', icon: GitBranch },
     { name: 'Warehouse', href: '/warehouse', icon: Package },
+    { name: 'Fleet Management', href: '/fleet', icon: Truck },
     { name: 'Vehicle Map', href: '/map', icon: Map },
     { name: 'Analytics', href: '/analytics', icon: BarChart3 },
     { name: 'Configuration', href: '/configuration', icon: Settings },
@@ -104,14 +106,21 @@ export function Layout({ children }: LayoutProps) {
             <div className="relative">
               <div className="flex items-center space-x-3">
                 <div className="flex items-center space-x-2">
-                  <User className="h-5 w-5 text-gray-400" />
-                  <span className="text-sm font-medium text-gray-700">
-                    {user?.name}
-                  </span>
+                  <div className="h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center">
+                    <User className="h-4 w-4 text-blue-600" />
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="text-sm font-medium text-gray-700">
+                      {user?.displayName || user?.email?.split('@')[0]}
+                    </span>
+                    <span className="text-xs text-gray-500 capitalize">
+                      {user?.role}
+                    </span>
+                  </div>
                 </div>
                 <button
                   onClick={logout}
-                  className="flex items-center space-x-1 text-sm text-gray-500 hover:text-gray-700"
+                  className="flex items-center space-x-1 text-sm text-gray-500 hover:text-gray-700 px-2 py-1 rounded-md hover:bg-gray-100"
                 >
                   <LogOut className="h-4 w-4" />
                   <span>Logout</span>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Driver Registration Step 2</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#11d473",
+                        "primary-dark": "#0ebf66",
+                        "background-light": "#f6f8f7",
+                        "background-dark": "#102219",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: { "DEFAULT": "0.5rem", "lg": "1rem", "xl": "1.5rem", "full": "9999px" },
+                },
+            },
+        }
+    </script>
+<style>.no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+<style>
+        body {
+            min-height: max(884px, 100dvh);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark min-h-screen flex flex-col font-display text-background-dark dark:text-background-light antialiased selection:bg-primary selection:text-background-dark">
+<header class="flex items-center justify-between p-4 pb-2 sticky top-0 z-10 bg-background-light/95 dark:bg-background-dark/95 backdrop-blur-sm">
+<button aria-label="Go back" class="flex size-12 shrink-0 items-center justify-center rounded-full active:bg-black/5 dark:active:bg-white/10 transition-colors">
+<span class="material-symbols-outlined text-background-dark dark:text-white" style="font-size: 24px;">arrow_back</span>
+</button>
+<h2 class="text-background-dark dark:text-white text-lg font-bold leading-tight tracking-[-0.015em] flex-1 text-center pr-12">Register</h2>
+</header>
+<div class="flex w-full flex-row items-center justify-center gap-3 py-6 px-4">
+<div class="h-2.5 w-2.5 rounded-full bg-primary/40 dark:bg-primary/30"></div>
+<div class="h-2.5 w-8 rounded-full bg-primary shadow-sm shadow-primary/50 transition-all duration-300"></div>
+<div class="h-2.5 w-2.5 rounded-full bg-primary/20 dark:bg-primary/10"></div>
+</div>
+<main class="flex-1 flex flex-col px-4 w-full max-w-md mx-auto">
+<div class="pb-6 pt-2">
+<h1 class="text-background-dark dark:text-white tracking-tight text-[32px] font-bold leading-tight">Vehicle Details</h1>
+<p class="text-neutral-500 dark:text-neutral-400 mt-2 text-base">Provide information about your delivery vehicle.</p>
+</div>
+<div class="flex flex-col gap-6">
+<div class="flex flex-col w-full gap-2">
+<span class="text-background-dark dark:text-white text-base font-medium leading-normal">Vehicle Type</span>
+<div class="grid grid-cols-3 gap-3">
+<label class="cursor-pointer group">
+<input checked="" class="peer sr-only" name="vehicle_type" type="radio"/>
+<div class="flex flex-col items-center justify-center rounded-xl bg-white dark:bg-white/5 border border-neutral-200 dark:border-neutral-700 p-3 h-24 transition-all peer-checked:border-primary peer-checked:ring-1 peer-checked:ring-primary peer-checked:bg-primary/5 hover:border-primary/50">
+<span class="material-symbols-outlined text-3xl mb-1 text-neutral-500 dark:text-neutral-400 peer-checked:text-primary">motorcycle</span>
+<span class="text-xs font-medium text-neutral-600 dark:text-neutral-300 peer-checked:text-primary">Bike</span>
+</div>
+</label>
+<label class="cursor-pointer group">
+<input class="peer sr-only" name="vehicle_type" type="radio"/>
+<div class="flex flex-col items-center justify-center rounded-xl bg-white dark:bg-white/5 border border-neutral-200 dark:border-neutral-700 p-3 h-24 transition-all peer-checked:border-primary peer-checked:ring-1 peer-checked:ring-primary peer-checked:bg-primary/5 hover:border-primary/50">
+<span class="material-symbols-outlined text-3xl mb-1 text-neutral-500 dark:text-neutral-400 peer-checked:text-primary">directions_car</span>
+<span class="text-xs font-medium text-neutral-600 dark:text-neutral-300 peer-checked:text-primary">Car</span>
+</div>
+</label>
+<label class="cursor-pointer group">
+<input class="peer sr-only" name="vehicle_type" type="radio"/>
+<div class="flex flex-col items-center justify-center rounded-xl bg-white dark:bg-white/5 border border-neutral-200 dark:border-neutral-700 p-3 h-24 transition-all peer-checked:border-primary peer-checked:ring-1 peer-checked:ring-primary peer-checked:bg-primary/5 hover:border-primary/50">
+<span class="material-symbols-outlined text-3xl mb-1 text-neutral-500 dark:text-neutral-400 peer-checked:text-primary">local_shipping</span>
+<span class="text-xs font-medium text-neutral-600 dark:text-neutral-300 peer-checked:text-primary">Van</span>
+</div>
+</label>
+</div>
+</div>
+<div class="flex flex-col w-full gap-2">
+<span class="text-background-dark dark:text-white text-base font-medium leading-normal">License Plate Photo</span>
+<button class="relative flex w-full flex-col items-center justify-center rounded-xl border-2 border-dashed border-neutral-300 dark:border-neutral-700 bg-white/50 dark:bg-white/5 p-8 transition-all hover:border-primary hover:bg-primary/5 active:scale-[0.99] group">
+<div class="flex size-14 items-center justify-center rounded-full bg-primary/10 mb-3 group-hover:bg-primary/20 transition-colors">
+<span class="material-symbols-outlined text-3xl text-primary">add_a_photo</span>
+</div>
+<p class="text-sm font-medium text-background-dark dark:text-white">Tap to upload photo</p>
+<p class="text-xs text-neutral-500 mt-1">Make sure plate is clearly visible</p>
+</button>
+</div>
+<label class="flex flex-col w-full group">
+<span class="text-background-dark dark:text-white text-base font-medium leading-normal pb-2 group-focus-within:text-primary transition-colors">Registration Document Number</span>
+<div class="relative">
+<input class="form-input flex w-full min-w-0 resize-none overflow-hidden rounded-xl text-background-dark dark:text-white bg-white dark:bg-white/5 border border-neutral-200 dark:border-neutral-700 h-14 p-[15px] text-base font-normal leading-normal placeholder:text-neutral-400 focus:outline-0 focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all shadow-sm uppercase placeholder:normal-case" placeholder="Ex. RG-987654321" type="text" value=""/>
+<span class="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 text-neutral-400 pointer-events-none">article</span>
+</div>
+</label>
+</div>
+<div class="flex-1 min-h-[40px]"></div>
+<div class="pb-8 pt-4 sticky bottom-0 bg-background-light dark:bg-background-dark">
+<button class="w-full h-14 rounded-xl bg-gradient-to-r from-primary to-primary-dark hover:brightness-105 active:scale-[0.98] transition-all flex items-center justify-center gap-2 group shadow-lg shadow-primary/25">
+<span class="text-background-dark font-bold text-lg tracking-wide">Next Step</span>
+<span class="material-symbols-outlined text-background-dark group-hover:translate-x-1 transition-transform">arrow_forward</span>
+</button>
+</div>
+</main>
+
+</body></html>

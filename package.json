@@ -60,6 +60,7 @@
     "@supabase/supabase-js": "^2.94.1",
     "cors": "^2.8.6",
     "express": "^5.2.1",
-    "fast-check": "^3.15.0"
+    "fast-check": "^3.15.0",
+    "ws": "^8.19.0"
   }
 }

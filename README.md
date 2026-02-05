@@ -61,10 +61,16 @@ cd services/blockchain-service && node src/main.js
 ```
 
 ### **4. Access Applications**
-- **Dispatcher Dashboard**: http://localhost:3000
-- **Driver Mobile App**: http://localhost:19006
-- **API Server**: http://localhost:3001
-- **Blockchain Service**: http://localhost:3007
+- **Dispatcher Dashboard**: http://localhost:3000 (React Frontend)
+- **Driver Mobile App**: http://localhost:19006 (Mobile Interface)
+- **API Server**: http://localhost:3001 (API Documentation & Endpoints)
+- **Blockchain Service**: http://localhost:3007 (Blockchain Operations)
+
+**Important**: Each port serves a specific purpose:
+- **Port 3000**: React-based dispatcher dashboard with full UI
+- **Port 3001**: API-only server (no UI, just JSON endpoints)
+- **Port 19006**: Mobile driver interface
+- **Port 3007**: Blockchain service endpoints
 
 ---
 
@@ -77,6 +83,7 @@ cd services/blockchain-service && node src/main.js
 │   React Web     │    │   Mobile App    │    │  API Gateway    │
 │   Dashboard     │    │   (Driver)      │    │   (Node.js)     │
 │  (Port 3000)    │    │  (Port 19006)   │    │  (Port 3001)    │
+│   [FULL UI]     │    │   [MOBILE UI]   │    │  [API ONLY]     │
 └─────────────────┘    └─────────────────┘    └─────────────────┘
          │                       │                       │
          └───────────────────────┼───────────────────────┘
@@ -89,6 +96,12 @@ cd services/blockchain-service && node src/main.js
 │   Selection)    │    │  (Port 3007)    │    │                 │
 └─────────────────┘    └─────────────────┘    └─────────────────┘
 ```
+
+**Clean Architecture Separation:**
+- **Port 3000**: Complete React UI with routing, components, and user interface
+- **Port 3001**: Pure API server with JSON endpoints only (no HTML/UI)
+- **Port 19006**: Mobile-optimized driver interface
+- **Port 3007**: Blockchain service for custody verification
 
 ### **Key Features**
 

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Nikam Registration</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        .success { background-color: #d4edda; border-color: #c3e6cb; }
+        .error { background-color: #f8d7da; border-color: #f5c6cb; }
+        .info { background-color: #d1ecf1; border-color: #bee5eb; }
+        button { padding: 10px 20px; margin: 5px; cursor: pointer; }
+        .test-data { background-color: #f8f9fa; padding: 10px; border-radius: 3px; margin: 10px 0; }
+        .debug-output { background-color: #f8f9fa; padding: 10px; border-radius: 3px; font-family: monospace; font-size: 12px; max-height: 300px; overflow-y: auto; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Test Nikam Registration & Data Flow</h1>
+    
+    <div class="test-section info">
+        <h3>📋 Test Plan</h3>
+        <p>This will test the complete registration flow with your name "Nikam" and verify data persistence.</p>
+        <ol>
+            <li>Clear any existing cached data</li>
+            <li>Register with name "Nikam"</li>
+            <li>Verify backend storage</li>
+            <li>Test login with registered credentials</li>
+            <li>Verify UI displays correct name</li>
+        </ol>
+    </div>
+
+    <div class="test-section">
+        <h3>🔧 Test Data for Nikam</h3>
+        <div class="test-data">
+            <strong>Step 1 - Firebase Auth:</strong><br>
+            Email: nikam@thuranth.com<br>
+            Password: nikam123456<br><br>
+            
+            <strong>Step 2 - Personal Details:</strong><br>
+            Full Name: <strong>Nikam</strong><br>
+            Phone: +91-9876543210<br>
+            Vehicle Number: NIKAM-001<br><br>
+            
+            <strong>Step 3 - Vehicle Details:</strong><br>
+            Vehicle Type: Motorcycle<br>
+            Registration Doc: RG-NIKAM123<br>
+            License Plate Photo: Upload any image<br><br>
+            
+            <strong>Step 4 - Documents:</strong><br>
+            Driver's License Front: Upload any image<br>
+            Driver's License Back: Upload any image<br>
+            Terms: Check the agreement box
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h3>🚀 Test Actions</h3>
+        <button onclick="clearCachedData()">Clear Cached Data</button>
+        <button onclick="openMobileApp()">Open Mobile App</button>
+        <button onclick="testBackendDrivers()">Check Backend Drivers</button>
+        <button onclick="testDirectRegistration()">Test Direct Registration</button>
+        <button onclick="testLogin()">Test Login</button>
+    </div>
+
+    <div class="test-section" id="results">
+        <h3>📊 Test Results</h3>
+        <div id="test-output" class="debug-output">Ready to test Nikam registration...</div>
+    </div>
+
+    <script>
+        function log(message, type = 'info') {
+            const output = document.getElementById('test-output');
+            const timestamp = new Date().toLocaleTimeString();
+            const color = type === 'success' ? 'green' : type === 'error' ? 'red' : 'blue';
+            output.innerHTML += `<div style="color: ${color}; margin: 5px 0;">[${timestamp}] ${message}</div>`;
+            output.scrollTop = output.scrollHeight;
+            console.log(`[${timestamp}] ${message}`);
+        }
+
+        function clearCachedData() {
+            log('🧹 Clearing cached data...', 'info');
+            localStorage.removeItem('driver_token');
+            localStorage.removeItem('driver_data');
+            sessionStorage.clear();
+            log('✅ All cached data cleared', 'success');
+            log('💡 Now you can register fresh with name "Nikam"', 'info');
+        }
+
+        function openMobileApp() {
+            log('🚀 Opening mobile app for Nikam registration...', 'info');
+            const mobileWindow = window.open('http://localhost:19007', '_blank', 'width=400,height=800');
+            
+            if (mobileWindow) {
+                log('✅ Mobile app opened successfully', 'success');
+                log('📱 Click "Register New Account" and use the Nikam test data', 'info');
+            } else {
+                log('❌ Failed to open mobile app - check popup blocker', 'error');
+            }
+        }
+
+        async function testBackendDrivers() {
+            log('🔗 Checking backend drivers list...', 'info');
+            
+            try {
+                const response = await fetch('http://localhost:3001/api/drivers/list');
+                if (response.ok) {
+                    const data = await response.json();
+                    log(`✅ Backend has ${data.total} drivers`, 'success');
+                    
+                    // Look for Nikam
+                    const nikamDriver = data.drivers.find(d => d.name.includes('Nikam'));
+                    if (nikamDriver) {
+                        log(`🎉 Found Nikam in backend: ${nikamDriver.name} (${nikamDriver.email})`, 'success');
+                        log(`📊 Driver ID: ${nikamDriver.id}`, 'info');
+                        log(`🔥 Firebase UID: ${nikamDriver.firebaseUid}`, 'info');
+                    } else {
+                        log('⚠️ Nikam not found in backend drivers list', 'error');
+                        log('💡 You may need to complete registration first', 'info');
+                    }
+                    
+                    // Show all drivers
+                    data.drivers.forEach(driver => {
+                        log(`👤 ${driver.name} (${driver.email}) - ${driver.hasPassword ? 'Legacy' : 'Firebase'}`, 'info');
+                    });
+                } else {
+                    log('❌ Failed to fetch drivers list', 'error');
+                }
+            } catch (error) {
+                log('❌ Error checking backend: ' + error.message, 'error');
+            }
+        }
+
+        async function testDirectRegistration() {
+            log('🧪 Testing direct registration API for Nikam...', 'info');
+            
+            const registrationData = {
+                firebaseUid: 'test-nikam-uid-' + Date.now(),
+                email: 'nikam@thuranth.com',
+                fullName: 'Nikam',
+                phoneNumber: '+91-9876543210',
+                vehicleNumber: 'NIKAM-001',
+                vehicleType: 'motorcycle',
+                registrationDoc: 'RG-NIKAM123',
+                verified: true
+            };
+            
+            try {
+                const response = await fetch('http://localhost:3001/api/driver/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(registrationData)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    log('✅ Direct registration successful!', 'success');
+                    log(`👤 Registered: ${result.driver.name}`, 'success');
+                    log(`📧 Email: ${result.driver.email}`, 'info');
+                    log(`🆔 Driver ID: ${result.driver.id}`, 'info');
+                    log(`🔥 Firebase UID: ${result.driver.firebaseUid}`, 'info');
+                } else {
+                    log(`❌ Registration failed: ${result.error}`, 'error');
+                }
+            } catch (error) {
+                log('❌ Registration API error: ' + error.message, 'error');
+            }
+        }
+
+        async function testLogin() {
+            log('🔑 Testing login for Nikam...', 'info');
+            
+            try {
+                const response = await fetch('http://localhost:3001/api/driver/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: 'nikam@thuranth.com',
+                        password: 'nikam123456'
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    log('✅ Login successful!', 'success');
+                    log(`👤 Logged in as: ${result.driver.name}`, 'success');
+                    log(`📧 Email: ${result.driver.email}`, 'info');
+                    log(`🔤 First Name: ${result.driver.firstName}`, 'info');
+                    log(`🔤 Last Name: ${result.driver.lastName}`, 'info');
+                    
+                    // Store in localStorage for testing
+                    localStorage.setItem('driver_token', result.token);
+                    localStorage.setItem('driver_data', JSON.stringify(result.driver));
+                    log('💾 Driver data stored in localStorage', 'info');
+                } else {
+                    log(`❌ Login failed: ${result.error}`, 'error');
+                    log('💡 Make sure to register first or use Firebase auth', 'info');
+                }
+            } catch (error) {
+                log('❌ Login API error: ' + error.message, 'error');
+            }
+        }
+
+        // Auto-check on load
+        window.onload = function() {
+            log('🧪 Nikam Registration Test Initialized', 'success');
+            log('📋 Follow the steps above to test with name "Nikam"', 'info');
+            setTimeout(testBackendDrivers, 1000);
+        };
+    </script>
+</body>
+</html>

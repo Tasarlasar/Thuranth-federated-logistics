@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Daily Task List</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "emerald-brand": "#11d462",
+                        "emerald-dark": "#0ea64d",
+                        "emerald-light": "#ecfdf5",
+                        "purple-brand": "#8b5cf6",
+                        "purple-dark": "#7c3aed",
+                        "purple-light": "#f5f3ff",
+                        "text-main": "#0f172a",
+                        "text-secondary": "#64748b",
+                        "bg-white": "#ffffff",
+                        "bg-gray": "#f8fafc",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    boxShadow: {
+                        'card': '0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03)',
+                        'card-hover': '0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.025)',
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body {min-height: 100vh;
+            min-height: 100dvh;
+        }.no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-bg-white text-text-main font-display flex flex-col h-full max-w-md mx-auto relative shadow-2xl overflow-hidden">
+<header class="pt-8 px-5 pb-4 bg-white z-20 sticky top-0">
+<div class="flex justify-between items-center mb-5">
+<div>
+<h1 class="text-2xl font-extrabold tracking-tight text-text-main">Daily Tasks</h1>
+<p class="text-sm text-text-secondary font-medium">Wednesday, Oct 24</p>
+</div>
+<button class="w-10 h-10 rounded-full bg-emerald-light flex items-center justify-center text-emerald-dark shadow-sm hover:bg-emerald-brand hover:text-white transition-colors">
+<span class="material-symbols-outlined text-[20px] fill">smart_toy</span>
+</button>
+</div>
+<div class="relative mb-6 group">
+<span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400 group-focus-within:text-emerald-brand transition-colors">
+<span class="material-symbols-outlined text-[20px]">search</span>
+</span>
+<input class="w-full pl-10 pr-4 py-3.5 rounded-2xl bg-bg-gray border-none focus:ring-2 focus:ring-emerald-brand placeholder-gray-400 text-sm font-semibold transition-all shadow-sm" placeholder="Search customer, address or ID..." type="text"/>
+</div>
+<div class="p-1.5 bg-bg-gray rounded-xl flex gap-1">
+<button class="flex-1 py-2.5 rounded-lg text-sm font-bold shadow-sm bg-white text-text-main transition-all transform active:scale-[0.98]">
+                Pending <span class="ml-1 text-purple-brand text-xs bg-purple-light px-1.5 py-0.5 rounded-md">8</span>
+</button>
+<button class="flex-1 py-2.5 rounded-lg text-sm font-semibold text-gray-500 hover:text-gray-700 hover:bg-white/50 transition-all">
+                Completed <span class="ml-1 text-gray-400 text-xs px-1.5 py-0.5 rounded-md">4</span>
+</button>
+</div>
+</header>
+<main class="flex-1 overflow-y-auto px-5 pb-24 space-y-4 no-scrollbar">
+<div class="bg-white rounded-2xl p-5 shadow-card border border-gray-100 relative overflow-hidden active:scale-[0.99] transition-transform duration-100 group">
+<div class="absolute left-0 top-0 bottom-0 w-1.5 bg-purple-brand"></div>
+<div class="flex justify-between items-start mb-3">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-xl bg-gray-900 text-white flex items-center justify-center font-bold text-xl shadow-md">
+                        1
+                    </div>
+<div class="flex flex-col">
+<h3 class="font-bold text-lg text-text-main leading-tight">Alice Johnson</h3>
+<span class="text-xs text-text-secondary font-medium">Stop #1042 • 10:00 AM - 12:00 PM</span>
+</div>
+</div>
+<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-purple-light text-purple-dark border border-purple-brand/10">
+<span class="w-1.5 h-1.5 rounded-full bg-purple-brand mr-1.5 animate-pulse"></span>
+                    Pending
+                </span>
+</div>
+<div class="pl-[3.75rem] space-y-3">
+<div class="flex items-start gap-1">
+<span class="material-symbols-outlined text-gray-400 text-[18px] mt-0.5">location_on</span>
+<p class="text-base font-semibold text-text-main leading-snug">
+                        1248 Maplewood Avenue, Apt 4B<br/>
+<span class="text-sm font-normal text-text-secondary">San Francisco, CA 94103</span>
+</p>
+</div>
+<div class="flex gap-2 pt-2">
+<button class="flex-1 bg-gray-900 hover:bg-black text-white text-sm font-bold py-2.5 rounded-lg flex items-center justify-center gap-2 transition-colors">
+<span class="material-symbols-outlined text-[18px]">near_me</span>
+                        Navigate
+                    </button>
+<button class="w-12 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg flex items-center justify-center transition-colors">
+<span class="material-symbols-outlined text-[20px]">call</span>
+</button>
+</div>
+</div>
+</div>
+<div class="bg-white rounded-2xl p-5 shadow-card border border-gray-100 relative overflow-hidden active:scale-[0.99] transition-transform duration-100">
+<div class="absolute left-0 top-0 bottom-0 w-1.5 bg-purple-brand"></div>
+<div class="flex justify-between items-start mb-3">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-xl bg-gray-900 text-white flex items-center justify-center font-bold text-xl shadow-md">
+                        2
+                    </div>
+<div class="flex flex-col">
+<h3 class="font-bold text-lg text-text-main leading-tight">Greenfield Market</h3>
+<span class="text-xs text-text-secondary font-medium">Stop #1043 • Priority</span>
+</div>
+</div>
+<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-purple-light text-purple-dark border border-purple-brand/10">
+                    Pending
+                </span>
+</div>
+<div class="pl-[3.75rem] space-y-3">
+<div class="flex items-start gap-1">
+<span class="material-symbols-outlined text-gray-400 text-[18px] mt-0.5">location_on</span>
+<p class="text-base font-semibold text-text-main leading-snug">
+                        500 Innovation Drive, Suite 200<br/>
+<span class="text-sm font-normal text-text-secondary">South Bay, CA 94080</span>
+</p>
+</div>
+<div class="pt-1">
+<p class="text-xs text-emerald-dark font-medium flex items-center gap-1 bg-emerald-light/50 p-2 rounded-lg border border-emerald-brand/10">
+<span class="material-symbols-outlined text-[16px]">stars</span>
+                        AI Tip: Use rear loading dock entrance.
+                    </p>
+</div>
+</div>
+</div>
+<div class="bg-white/60 rounded-2xl p-5 border border-gray-100 relative overflow-hidden opacity-75">
+<div class="absolute left-0 top-0 bottom-0 w-1.5 bg-emerald-brand"></div>
+<div class="flex justify-between items-start mb-2">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-dark flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-[24px]">check</span>
+</div>
+<div class="flex flex-col">
+<h3 class="font-bold text-lg text-gray-500 line-through leading-tight">Coffee House Inc.</h3>
+<span class="text-xs text-gray-400 font-medium">Stop #1041 • Delivered 9:15 AM</span>
+</div>
+</div>
+<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-light text-emerald-dark border border-emerald-brand/10">
+                    Completed
+                </span>
+</div>
+<div class="pl-[3.75rem]">
+<p class="text-sm text-gray-400">890 Espresso Lane, Downtown</p>
+</div>
+</div>
+</main>
+<div class="absolute bottom-6 right-5 z-30">
+<button class="bg-emerald-brand hover:bg-emerald-dark text-white rounded-2xl p-4 shadow-xl flex items-center gap-2 transition-transform active:scale-95">
+<span class="material-symbols-outlined">map</span>
+<span class="font-bold">Map View</span>
+</button>
+</div>
+<div class="absolute bottom-0 left-0 w-full h-12 bg-gradient-to-t from-white to-transparent pointer-events-none z-10"></div>
+
+</body></html>

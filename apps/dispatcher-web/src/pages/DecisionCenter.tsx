@@ -37,7 +37,7 @@ export function DecisionCenter() {
   const { data: decisions, isLoading } = useQuery({
     queryKey: ['decisions', filters],
     queryFn: () => api.getDecisions(filters),
-    refetchInterval: 10000, // Refresh every 10 seconds
+    refetchInterval: 5000, // Refresh every 5 seconds for real-time updates
   });
 
   const approveMutation = useMutation({

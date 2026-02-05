@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Driver Login</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#11d462",
+                        "primary-dark": "#0ea64d",
+                        "background-light": "#f6f8f7",
+                        "background-dark": "#102218",
+                        "text-main": "#0d1b13",
+                        "text-secondary": "#4c9a6c",
+                        "input-border": "#cfe7d9",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: {"DEFAULT": "0.5rem", "lg": "1rem", "xl": "1.5rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark min-h-screen font-display flex flex-col items-center justify-center p-4">
+<!-- Main Container -->
+<main class="w-full max-w-[400px] flex flex-col gap-6">
+<!-- Logo Section -->
+<div class="flex flex-col items-center justify-center pt-8 pb-4">
+<div class="w-24 h-24 rounded-2xl bg-primary/10 flex items-center justify-center mb-4 shadow-sm border border-primary/20">
+<!-- Abstract Logo Representation -->
+<div class="text-primary" data-alt="Logistics company logo icon">
+<span class="material-symbols-outlined text-[48px]">local_shipping</span>
+</div>
+</div>
+<h1 class="text-text-main dark:text-white text-3xl font-extrabold tracking-tight text-center">Driver Login</h1>
+<p class="text-text-secondary text-sm font-medium mt-2 text-center">Welcome back! Please enter your details.</p>
+</div>
+<!-- Form Section -->
+<form class="flex flex-col gap-5 w-full" onsubmit="event.preventDefault();">
+<!-- Driver ID Field -->
+<label class="flex flex-col gap-2">
+<span class="text-text-main dark:text-gray-200 text-sm font-semibold ml-1">Driver ID</span>
+<div class="relative">
+<input class="form-input w-full rounded-xl border-input-border bg-white dark:bg-[#1a3326] dark:border-[#2a4d3a] dark:text-white focus:border-primary focus:ring-primary h-14 pl-4 pr-4 text-base placeholder:text-text-secondary/70 transition-colors shadow-sm" placeholder="Enter your ID" type="text"/>
+</div>
+</label>
+<!-- Password Field -->
+<label class="flex flex-col gap-2">
+<span class="text-text-main dark:text-gray-200 text-sm font-semibold ml-1">Password</span>
+<div class="relative flex items-center">
+<input class="form-input w-full rounded-xl border-input-border bg-white dark:bg-[#1a3326] dark:border-[#2a4d3a] dark:text-white focus:border-primary focus:ring-primary h-14 pl-4 pr-12 text-base placeholder:text-text-secondary/70 transition-colors shadow-sm" placeholder="Enter your password" type="password"/>
+<button class="absolute right-4 text-text-secondary hover:text-primary transition-colors flex items-center justify-center" type="button">
+<span class="material-symbols-outlined text-[24px]">visibility_off</span>
+</button>
+</div>
+</label>
+<!-- Forgot Password Link -->
+<div class="flex justify-end">
+<a class="text-sm font-semibold text-primary hover:text-primary-dark transition-colors" href="#">
+                    Forgot Password?
+                </a>
+</div>
+<!-- Sign In Button -->
+<button class="w-full bg-primary hover:bg-primary-dark text-white dark:text-[#0d1b13] font-bold h-14 rounded-xl text-lg shadow-md transition-all active:scale-[0.98] flex items-center justify-center gap-2 mt-2">
+<span>Sign In</span>
+<span class="material-symbols-outlined text-[20px]">login</span>
+</button>
+</form>
+<!-- Spacer / Divider -->
+<div class="relative py-4">
+<div class="absolute inset-0 flex items-center">
+<div class="w-full border-t border-gray-200 dark:border-gray-700"></div>
+</div>
+<div class="relative flex justify-center text-sm">
+<span class="px-2 bg-background-light dark:bg-background-dark text-text-secondary">Or</span>
+</div>
+</div>
+<!-- Register Button -->
+<button class="w-full bg-white dark:bg-[#1a3326] border-2 border-input-border dark:border-[#2a4d3a] text-text-main dark:text-white font-bold h-14 rounded-xl text-base transition-all hover:border-primary hover:text-primary dark:hover:border-primary dark:hover:text-primary active:scale-[0.98]">
+            Register New Account
+        </button>
+<!-- Outdoor Readability Helper (Contextual) -->
+<div class="mt-8 flex justify-center items-center gap-2 text-text-secondary opacity-60">
+<span class="material-symbols-outlined text-[18px]">sunny</span>
+<span class="text-xs font-medium">High contrast mode enabled</span>
+</div>
+</main>
+</body></html>

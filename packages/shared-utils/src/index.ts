@@ -10,3 +10,5 @@ export * from './cache-service';
 export * from './database-pool';
 export * from './query-optimizer';
 export * from './performance-monitor';
+export * from './privacy-service';
+export * from './decision-engine';

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Complete Registration Fix Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        .success { background-color: #d4edda; border-color: #c3e6cb; }
+        .error { background-color: #f8d7da; border-color: #f5c6cb; }
+        .info { background-color: #d1ecf1; border-color: #bee5eb; }
+        button { padding: 10px 20px; margin: 5px; cursor: pointer; }
+        .test-data { background-color: #f8f9fa; padding: 10px; border-radius: 3px; margin: 10px 0; }
+        .debug-output { background-color: #f8f9fa; padding: 10px; border-radius: 3px; font-family: monospace; font-size: 12px; max-height: 400px; overflow-y: auto; }
+    </style>
+</head>
+<body>
+    <h1>🔧 Complete Registration Fix Test</h1>
+    
+    <div class="test-section info">
+        <h3>🎯 Issues Fixed</h3>
+        <ul>
+            <li>✅ <strong>413 Payload Too Large</strong> - Removed large base64 image data from registration</li>
+            <li>✅ <strong>Driver name undefined</strong> - Fixed data structure to include name field</li>
+            <li>✅ <strong>WebSocket connection failure</strong> - Added driver ID validation</li>
+            <li>✅ <strong>Firebase permissions</strong> - Added fallback for Firestore errors</li>
+            <li>✅ <strong>Data persistence</strong> - Backend now saves to JSON file</li>
+        </ul>
+    </div>
+
+    <div class="test-section">
+        <h3>🧪 Test Registration Data</h3>
+        <div class="test-data">
+            <strong>Use this data for testing:</strong><br>
+            Email: nikam.test@thuranth.com<br>
+            Password: nikam123456<br>
+            Full Name: <strong>Nikam Driver</strong><br>
+            Phone: +91-9876543210<br>
+            Vehicle Number: NIKAM-TEST-001<br>
+            Vehicle Type: Motorcycle<br>
+            Registration Doc: RG-NIKAM-TEST<br>
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h3>🚀 Test Actions</h3>
+        <button onclick="clearAllData()">Clear All Data</button>
+        <button onclick="testBackendAPI()">Test Backend API</button>
+        <button onclick="testDirectRegistration()">Test Direct Registration</button>
+        <button onclick="openMobileApp()">Open Mobile App</button>
+        <button onclick="checkRegisteredDrivers()">Check Registered Drivers</button>
+    </div>
+
+    <div class="test-section" id="results">
+        <h3>📊 Test Results</h3>
+        <div id="test-output" class="debug-output">Starting comprehensive registration fix test...</div>
+    </div>
+
+    <script>
+        function log(message, type = 'info') {
+            const output = document.getElementById('test-output');
+            const timestamp = new Date().toLocaleTimeString();
+            const color = type === 'success' ? 'green' : type === 'error' ? 'red' : 'blue';
+            output.innerHTML += `<div style="color: ${color}; margin: 5px 0;">[${timestamp}] ${message}</div>`;
+            output.scrollTop = output.scrollHeight;
+            console.log(`[${timestamp}] ${message}`);
+        }
+
+        function clearAllData() {
+            log('🧹 Clearing all cached data...', 'info');
+            localStorage.clear();
+            sessionStorage.clear();
+            
+            // Clear IndexedDB if it exists
+            if ('indexedDB' in window) {
+                indexedDB.deleteDatabase('firebaseLocalStorageDb');
+            }
+            
+            log('✅ All data cleared - ready for fresh registration', 'success');
+        }
+
+        async function testBackendAPI() {
+            log('🔗 Testing backend API connectivity...', 'info');
+            
+            try {
+                // Test health endpoint
+                const healthResponse = await fetch('http://localhost:3001/api/v1/health');
+                if (healthResponse.ok) {
+                    const health = await healthResponse.json();
+                    log('✅ Backend API is healthy', 'success');
+                    log(`⏱️ Uptime: ${Math.round(health.uptime)}s`, 'info');
+                } else {
+                    log('❌ Backend API health check failed', 'error');
+                    return;
+                }
+
+                // Test drivers list endpoint
+                const driversResponse = await fetch('http://localhost:3001/api/drivers/list');
+                if (driversResponse.ok) {
+                    const drivers = await driversResponse.json();
+                    log(`✅ Drivers endpoint working - ${drivers.total} drivers found`, 'success');
+                    
+                    drivers.drivers.forEach(driver => {
+                        const authType = driver.hasPassword ? 'Legacy' : 'Firebase';
+                        log(`👤 ${driver.name} (${driver.email}) - ${authType}`, 'info');
+                    });
+                } else {
+                    log('❌ Drivers list endpoint failed', 'error');
+                }
+
+            } catch (error) {
+                log('❌ Backend API test failed: ' + error.message, 'error');
+            }
+        }
+
+        async function testDirectRegistration() {
+            log('🧪 Testing direct registration API...', 'info');
+            
+            const testDriver = {
+                firebaseUid: 'test-nikam-uid-' + Date.now(),
+                email: 'nikam.test@thuranth.com',
+                fullName: 'Nikam Driver',
+                phoneNumber: '+91-9876543210',
+                vehicleNumber: 'NIKAM-TEST-001',
+                vehicleType: 'motorcycle',
+                registrationDoc: 'RG-NIKAM-TEST',
+                verified: true,
+                licensePlatePhoto: 'uploaded',
+                licenseFront: 'uploaded',
+                licenseBack: 'uploaded'
+            };
+
+            try {
+                const response = await fetch('http://localhost:3001/api/driver/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(testDriver)
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    if (result.success) {
+                        log('✅ Direct registration successful!', 'success');
+                        log(`👤 Registered: ${result.driver.name}`, 'success');
+                        log(`📧 Email: ${result.driver.email}`, 'info');
+                        log(`🆔 Driver ID: ${result.driver.id}`, 'info');
+                        log(`🔤 First Name: ${result.driver.firstName}`, 'info');
+                        log(`🔤 Last Name: ${result.driver.lastName}`, 'info');
+                        log(`🔥 Firebase UID: ${result.driver.firebaseUid}`, 'info');
+                        log(`✅ Backend Registered: ${result.driver.backendRegistered}`, 'info');
+                        
+                        // Test login with registered driver
+                        await testLoginWithRegisteredDriver(result.driver);
+                    } else {
+                        log(`❌ Registration failed: ${result.error}`, 'error');
+                    }
+                } else {
+                    const errorText = await response.text();
+                    log(`❌ Registration request failed: ${response.status} ${response.statusText}`, 'error');
+                    log(`Error details: ${errorText}`, 'error');
+                }
+            } catch (error) {
+                log('❌ Registration API error: ' + error.message, 'error');
+            }
+        }
+
+        async function testLoginWithRegisteredDriver(driver) {
+            log('🔑 Testing login with registered driver...', 'info');
+            
+            try {
+                const response = await fetch('http://localhost:3001/api/driver/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: driver.email,
+                        password: 'nikam123456' // This should work for Firebase drivers
+                    })
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    if (result.success) {
+                        log('✅ Login successful!', 'success');
+                        log(`👤 Logged in as: ${result.driver.name}`, 'success');
+                        log(`🔤 First Name: ${result.driver.firstName}`, 'info');
+                        log(`🔤 Last Name: ${result.driver.lastName}`, 'info');
+                        
+                        // Store in localStorage for mobile app
+                        localStorage.setItem('driver_token', result.token);
+                        localStorage.setItem('driver_data', JSON.stringify(result.driver));
+                        log('💾 Driver data stored for mobile app', 'info');
+                    } else {
+                        log(`❌ Login failed: ${result.error}`, 'error');
+                    }
+                } else {
+                    log(`❌ Login request failed: ${response.status}`, 'error');
+                }
+            } catch (error) {
+                log('❌ Login test error: ' + error.message, 'error');
+            }
+        }
+
+        function openMobileApp() {
+            log('🚀 Opening mobile app...', 'info');
+            const mobileWindow = window.open('http://localhost:19007', '_blank', 'width=400,height=800');
+            
+            if (mobileWindow) {
+                log('✅ Mobile app opened successfully', 'success');
+                log('📱 If you have stored driver data, you should see the dashboard', 'info');
+                log('📱 Otherwise, register with the test data above', 'info');
+            } else {
+                log('❌ Failed to open mobile app - check popup blocker', 'error');
+            }
+        }
+
+        async function checkRegisteredDrivers() {
+            log('📋 Checking all registered drivers...', 'info');
+            
+            try {
+                const response = await fetch('http://localhost:3001/api/drivers/list');
+                if (response.ok) {
+                    const data = await response.json();
+                    log(`📊 Total drivers: ${data.total}`, 'info');
+                    
+                    const registeredDrivers = data.drivers.filter(d => !d.hasPassword);
+                    const legacyDrivers = data.drivers.filter(d => d.hasPassword);
+                    
+                    log(`🆕 Registered drivers: ${registeredDrivers.length}`, 'success');
+                    log(`👴 Legacy drivers: ${legacyDrivers.length}`, 'info');
+                    
+                    if (registeredDrivers.length > 0) {
+                        log('🎉 Found registered drivers:', 'success');
+                        registeredDrivers.forEach(driver => {
+                            log(`  👤 ${driver.name} (${driver.email}) - ID: ${driver.id}`, 'success');
+                        });
+                    } else {
+                        log('⚠️ No registered drivers found - try registering first', 'error');
+                    }
+                } else {
+                    log('❌ Failed to fetch drivers list', 'error');
+                }
+            } catch (error) {
+                log('❌ Error checking drivers: ' + error.message, 'error');
+            }
+        }
+
+        // Auto-run tests on load
+        window.onload = function() {
+            log('🔧 Complete Registration Fix Test Started', 'success');
+            log('📋 All critical issues have been addressed', 'info');
+            setTimeout(testBackendAPI, 1000);
+        };
+    </script>
+</body>
+</html>

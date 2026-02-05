@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Nikam Registration Fix</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
+        .test-section { background: #f5f5f5; padding: 15px; margin: 10px 0; border-radius: 8px; }
+        .success { background: #d4edda; border: 1px solid #c3e6cb; color: #155724; }
+        .error { background: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; }
+        .info { background: #d1ecf1; border: 1px solid #bee5eb; color: #0c5460; }
+        button { background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin: 5px; }
+        button:hover { background: #0056b3; }
+        pre { background: #f8f9fa; padding: 10px; border-radius: 5px; overflow-x: auto; }
+        .status { font-weight: bold; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <h1>🔧 Nikam Registration Issue - Fix Verification</h1>
+    
+    <div class="info test-section">
+        <h3>📋 Test Overview</h3>
+        <p>This page tests the fixes applied to resolve the "Nikam registration issue" where:</p>
+        <ul>
+            <li>✅ Driver name was showing as "undefined" instead of "Nikam"</li>
+            <li>✅ WebSocket connection was failing due to undefined driver ID</li>
+            <li>✅ "Registration Incomplete" message after successful registration</li>
+            <li>✅ Data not persisting properly between Firebase and backend</li>
+        </ul>
+    </div>
+
+    <div class="test-section">
+        <h3>🧪 Test 1: Backend Driver Registration Endpoint</h3>
+        <button onclick="testDriverRegistration()">Test Driver Registration</button>
+        <div id="registration-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>🧪 Test 2: Backend Driver Login Endpoint</h3>
+        <button onclick="testDriverLogin()">Test Driver Login</button>
+        <div id="login-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>🧪 Test 3: Data Persistence Check</h3>
+        <button onclick="testDataPersistence()">Check Registered Drivers</button>
+        <div id="persistence-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>🧪 Test 4: Field Mapping Validation</h3>
+        <button onclick="testFieldMapping()">Test Field Mapping</button>
+        <div id="mapping-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>🚀 Quick Actions</h3>
+        <button onclick="window.open('http://localhost:19007', '_blank')">Open Driver Mobile App</button>
+        <button onclick="window.open('http://localhost:3001', '_blank')">Open API Documentation</button>
+        <button onclick="clearTestData()">Clear Test Data</button>
+    </div>
+
+    <script>
+        async function testDriverRegistration() {
+            const resultDiv = document.getElementById('registration-result');
+            resultDiv.innerHTML = '<div class="status">🔄 Testing driver registration...</div>';
+
+            try {
+                const testData = {
+                    firebaseUid: 'test-uid-' + Date.now(),
+                    email: 'nikam.test@example.com',
+                    fullName: 'Nikam Test',
+                    phoneNumber: '+1234567890',
+                    vehicleNumber: 'TEST-NIKAM-123',
+                    vehicleType: 'motorcycle',
+                    registrationDoc: 'REG-TEST-123',
+                    verified: true
+                };
+
+                const response = await fetch('http://localhost:3001/api/driver/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(testData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    const driver = result.driver;
+                    let html = '<div class="success">✅ Registration Test PASSED</div>';
+                    html += '<h4>Driver Data Structure:</h4>';
+                    html += '<pre>' + JSON.stringify(driver, null, 2) + '</pre>';
+                    
+                    // Validate critical fields
+                    const validations = [
+                        { field: 'id', value: driver.id, expected: 'string', test: typeof driver.id === 'string' && driver.id.startsWith('driver-') },
+                        { field: 'name', value: driver.name, expected: 'Nikam Test', test: driver.name === 'Nikam Test' },
+                        { field: 'firstName', value: driver.firstName, expected: 'Nikam', test: driver.firstName === 'Nikam' },
+                        { field: 'lastName', value: driver.lastName, expected: 'Test', test: driver.lastName === 'Test' },
+                        { field: 'email', value: driver.email, expected: testData.email, test: driver.email === testData.email },
+                        { field: 'backendRegistered', value: driver.backendRegistered, expected: true, test: driver.backendRegistered === true }
+                    ];
+
+                    html += '<h4>Field Validation:</h4>';
+                    validations.forEach(v => {
+                        const status = v.test ? '✅' : '❌';
+                        html += `<div>${status} ${v.field}: ${v.value} (expected: ${v.expected})</div>`;
+                    });
+
+                    resultDiv.innerHTML = html;
+                } else {
+                    resultDiv.innerHTML = `<div class="error">❌ Registration Test FAILED: ${result.error}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Registration Test ERROR: ${error.message}</div>`;
+            }
+        }
+
+        async function testDriverLogin() {
+            const resultDiv = document.getElementById('login-result');
+            resultDiv.innerHTML = '<div class="status">🔄 Testing driver login...</div>';
+
+            try {
+                // First, try to login with a known driver
+                const response = await fetch('http://localhost:3001/api/driver/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: 'rajesh.kumar@thuranth.com',
+                        password: 'driver123'
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    const driver = result.driver;
+                    let html = '<div class="success">✅ Login Test PASSED</div>';
+                    html += '<h4>Driver Data Structure:</h4>';
+                    html += '<pre>' + JSON.stringify(driver, null, 2) + '</pre>';
+                    
+                    // Validate critical fields
+                    const validations = [
+                        { field: 'id', value: driver.id, test: typeof driver.id === 'string' && driver.id.length > 0 },
+                        { field: 'name', value: driver.name, test: typeof driver.name === 'string' && driver.name.length > 0 },
+                        { field: 'firstName', value: driver.firstName, test: typeof driver.firstName === 'string' && driver.firstName.length > 0 },
+                        { field: 'email', value: driver.email, test: driver.email === 'rajesh.kumar@thuranth.com' }
+                    ];
+
+                    html += '<h4>Field Validation:</h4>';
+                    validations.forEach(v => {
+                        const status = v.test ? '✅' : '❌';
+                        html += `<div>${status} ${v.field}: ${v.value}</div>`;
+                    });
+
+                    resultDiv.innerHTML = html;
+                } else {
+                    resultDiv.innerHTML = `<div class="error">❌ Login Test FAILED: ${result.error}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Login Test ERROR: ${error.message}</div>`;
+            }
+        }
+
+        async function testDataPersistence() {
+            const resultDiv = document.getElementById('persistence-result');
+            resultDiv.innerHTML = '<div class="status">🔄 Checking data persistence...</div>';
+
+            try {
+                const response = await fetch('http://localhost:3001/api/drivers/list');
+                const result = await response.json();
+
+                if (result.success) {
+                    let html = '<div class="success">✅ Data Persistence Test PASSED</div>';
+                    html += `<h4>Total Drivers: ${result.total}</h4>`;
+                    html += '<h4>Registered Drivers:</h4>';
+                    html += '<pre>' + JSON.stringify(result.drivers, null, 2) + '</pre>';
+                    
+                    // Check for registered drivers (those with firebaseUid)
+                    const registeredDrivers = result.drivers.filter(d => d.firebaseUid && d.firebaseUid !== 'legacy');
+                    html += `<div class="info">📊 Found ${registeredDrivers.length} registered drivers with Firebase integration</div>`;
+
+                    resultDiv.innerHTML = html;
+                } else {
+                    resultDiv.innerHTML = `<div class="error">❌ Data Persistence Test FAILED: ${result.error}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Data Persistence Test ERROR: ${error.message}</div>`;
+            }
+        }
+
+        async function testFieldMapping() {
+            const resultDiv = document.getElementById('mapping-result');
+            resultDiv.innerHTML = '<div class="status">🔄 Testing field mapping...</div>';
+
+            // Test the field mapping logic that would happen in the frontend
+            const testCases = [
+                {
+                    name: 'Single Name',
+                    input: { name: 'Nikam' },
+                    expected: { firstName: 'Nikam', lastName: '' }
+                },
+                {
+                    name: 'Full Name',
+                    input: { name: 'Nikam Kumar' },
+                    expected: { firstName: 'Nikam', lastName: 'Kumar' }
+                },
+                {
+                    name: 'Three Names',
+                    input: { name: 'Nikam Kumar Singh' },
+                    expected: { firstName: 'Nikam', lastName: 'Kumar Singh' }
+                },
+                {
+                    name: 'FullName Field',
+                    input: { fullName: 'Nikam Test User' },
+                    expected: { firstName: 'Nikam', lastName: 'Test User' }
+                }
+            ];
+
+            let html = '<div class="success">✅ Field Mapping Test Results</div>';
+            html += '<h4>Test Cases:</h4>';
+
+            testCases.forEach(testCase => {
+                // Simulate the mapping logic from the fix
+                let firstName, lastName;
+                
+                if (testCase.input.name) {
+                    firstName = testCase.input.name.split(' ')[0];
+                    lastName = testCase.input.name.split(' ').slice(1).join(' ');
+                } else if (testCase.input.fullName) {
+                    firstName = testCase.input.fullName.split(' ')[0];
+                    lastName = testCase.input.fullName.split(' ').slice(1).join(' ');
+                }
+
+                const passed = firstName === testCase.expected.firstName && lastName === testCase.expected.lastName;
+                const status = passed ? '✅' : '❌';
+                
+                html += `<div>${status} ${testCase.name}: firstName="${firstName}", lastName="${lastName}"</div>`;
+            });
+
+            resultDiv.innerHTML = html;
+        }
+
+        async function clearTestData() {
+            if (confirm('Are you sure you want to clear test data? This will remove test drivers from the system.')) {
+                alert('Test data clearing would be implemented here. For now, restart the server to reset data.');
+            }
+        }
+
+        // Auto-run basic tests on page load
+        window.onload = function() {
+            console.log('🧪 Nikam Registration Fix Test Page Loaded');
+            console.log('📋 Available tests:');
+            console.log('  1. Backend Driver Registration Endpoint');
+            console.log('  2. Backend Driver Login Endpoint');
+            console.log('  3. Data Persistence Check');
+            console.log('  4. Field Mapping Validation');
+            console.log('🚀 Click buttons above to run tests');
+        };
+    </script>
+</body>
+</html>

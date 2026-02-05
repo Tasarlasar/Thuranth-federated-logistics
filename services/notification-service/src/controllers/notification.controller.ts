@@ -249,6 +249,44 @@ export class NotificationController {
   }
 
   /**
+   * Accepts/responds to a notification
+   * POST /notifications/:id/accept
+   */
+  @Post(':id/accept')
+  async acceptNotification(
+    @Param('id') notificationId: string,
+    @Body() body: { response: 'ACCEPT' | 'ESCALATE'; driverId: string }
+  ): Promise<ApiResponse<{ 
+    success: boolean; 
+    message: string; 
+    notification?: any;
+    blockchain?: any;
+  }>> {
+    try {
+      const result = await this.notificationService.acceptNotification(
+        notificationId, 
+        body.response, 
+        body.driverId
+      );
+      
+      return {
+        success: true,
+        data: result,
+        timestamp: new Date(),
+      };
+    } catch (error) {
+      throw new HttpException(
+        {
+          success: false,
+          error: error.message,
+          timestamp: new Date(),
+        },
+        HttpStatus.BAD_REQUEST
+      );
+    }
+  }
+
+  /**
    * Marks notification as read
    * POST /notifications/:id/read
    */

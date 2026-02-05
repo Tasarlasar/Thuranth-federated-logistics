@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complete Notification Flow Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        .success { background-color: #d4edda; border-color: #c3e6cb; }
+        .error { background-color: #f8d7da; border-color: #f5c6cb; }
+        .info { background-color: #d1ecf1; border-color: #bee5eb; }
+        button { padding: 10px 15px; margin: 5px; background: #007bff; color: white; border: none; border-radius: 3px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        .log { background: #f8f9fa; padding: 10px; margin: 10px 0; border-radius: 3px; font-family: monospace; white-space: pre-wrap; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Complete Notification Flow Test</h1>
+    
+    <div class="test-section info">
+        <h3>📋 Test Instructions</h3>
+        <ol>
+            <li>Click "Open Mobile App" to open the driver mobile app in a new tab</li>
+            <li>Login with Demo External Partner credentials</li>
+            <li>Come back to this page and click "Test WebSocket Connection"</li>
+            <li>Click "Send Test Notification" to trigger a notification</li>
+            <li>Go back to mobile app and check if notification icon shows badge</li>
+            <li>Click the notification icon to see the alert</li>
+        </ol>
+    </div>
+
+    <div class="test-section">
+        <h3>🚀 Step 1: Open Mobile App</h3>
+        <button onclick="openMobileApp()">Open Mobile App</button>
+        <p>This will open the mobile app in a new tab. Login with:</p>
+        <ul>
+            <li><strong>Email:</strong> demo@external.com</li>
+            <li><strong>Password:</strong> demo123</li>
+        </ul>
+    </div>
+
+    <div class="test-section">
+        <h3>🔗 Step 2: Test WebSocket Connection</h3>
+        <button onclick="testWebSocketConnection()">Test WebSocket Connection</button>
+        <div id="websocket-log" class="log"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>📱 Step 3: Send Test Notification</h3>
+        <button onclick="sendTestNotification()">Send Test Notification</button>
+        <div id="notification-log" class="log"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>📊 Step 4: Check Notification Status</h3>
+        <button onclick="checkNotifications()">Check Driver Notifications</button>
+        <div id="status-log" class="log"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>🎯 Expected Results</h3>
+        <ul>
+            <li>✅ WebSocket connection should establish successfully</li>
+            <li>✅ Test notification should be created and sent</li>
+            <li>✅ Mobile app notification icon should show red badge</li>
+            <li>✅ Clicking notification icon should show alert with count</li>
+            <li>✅ Real-time notification should appear immediately</li>
+        </ul>
+    </div>
+
+    <script>
+        function openMobileApp() {
+            window.open('http://localhost:19007', '_blank');
+            log('websocket-log', '🚀 Mobile app opened in new tab. Please login with demo credentials.');
+        }
+
+        function testWebSocketConnection() {
+            log('websocket-log', '🔗 Testing WebSocket connection...');
+            
+            const ws = new WebSocket('ws://localhost:3001/ws/driver/ext-driver-demo');
+            
+            ws.onopen = () => {
+                log('websocket-log', '✅ WebSocket connection established!');
+                
+                // Send test message
+                ws.send(JSON.stringify({
+                    type: 'DRIVER_ONLINE',
+                    driverId: 'ext-driver-demo',
+                    timestamp: new Date().toISOString()
+                }));
+                
+                log('websocket-log', '📤 Sent DRIVER_ONLINE message');
+            };
+            
+            ws.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                log('websocket-log', '📨 Received: ' + JSON.stringify(data, null, 2));
+                
+                // Keep connection open for notifications
+                if (data.type === 'CONNECTED') {
+                    log('websocket-log', '🎉 WebSocket ready for notifications!');
+                }
+            };
+            
+            ws.onerror = (error) => {
+                log('websocket-log', '❌ WebSocket error: ' + error.message);
+            };
+            
+            ws.onclose = () => {
+                log('websocket-log', '🔌 WebSocket connection closed');
+            };
+            
+            // Store WebSocket for later use
+            window.testWebSocket = ws;
+        }
+
+        function sendTestNotification() {
+            log('notification-log', '📱 Sending test notification...');
+            
+            fetch('http://localhost:3001/api/test/trigger-notification', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    driverId: 'ext-driver-demo'
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    log('notification-log', '✅ Test notification sent successfully!');
+                    log('notification-log', 'Parcel: ' + data.parcel.trackingNumber);
+                    log('notification-log', 'WebSocket sent: ' + data.websocketSent);
+                    log('notification-log', 'Notification ID: ' + data.notification.id);
+                } else {
+                    log('notification-log', '❌ Failed to send notification: ' + data.error);
+                }
+            })
+            .catch(error => {
+                log('notification-log', '❌ Error: ' + error.message);
+            });
+        }
+
+        function checkNotifications() {
+            log('status-log', '📊 Checking driver notifications...');
+            
+            fetch('http://localhost:3001/api/v1/notifications?driverId=ext-driver-demo')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    log('status-log', '✅ Found ' + data.notifications.length + ' notifications');
+                    data.notifications.forEach((notif, index) => {
+                        log('status-log', `${index + 1}. ${notif.title} - ${notif.status} (${notif.trackingNumber})`);
+                    });
+                } else {
+                    log('status-log', '❌ Failed to fetch notifications: ' + data.error);
+                }
+            })
+            .catch(error => {
+                log('status-log', '❌ Error: ' + error.message);
+            });
+        }
+
+        function log(elementId, message) {
+            const element = document.getElementById(elementId);
+            const timestamp = new Date().toLocaleTimeString();
+            element.textContent += `[${timestamp}] ${message}\n`;
+            element.scrollTop = element.scrollHeight;
+        }
+
+        // Auto-refresh notification status every 5 seconds
+        setInterval(() => {
+            if (document.getElementById('status-log').textContent.includes('Found')) {
+                checkNotifications();
+            }
+        }, 5000);
+    </script>
+</body>
+</html>

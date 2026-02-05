@@ -54,7 +54,7 @@ export function Warehouse() {
 
   useEffect(() => {
     fetchParcels();
-    const interval = setInterval(fetchParcels, 30000);
+    const interval = setInterval(fetchParcels, 5000); // Refresh every 5 seconds for real-time updates
     return () => clearInterval(interval);
   }, []);
 

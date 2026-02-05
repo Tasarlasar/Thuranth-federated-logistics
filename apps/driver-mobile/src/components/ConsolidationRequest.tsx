@@ -1,37 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Alert } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { colors, spacing, typography, borderRadius, shadows } from '../theme';
-
-interface ConsolidationRequest {
-  id: string;
-  parcelId: string;
-  destination: {
-    address: string;
-    latitude: number;
-    longitude: number;
-  };
-  carrierName: string;
-  estimatedImpact: {
-    additionalMinutes: number;
-    additionalKilometers: number;
-  };
-  dispatcherContact: {
-    name: string;
-    phone: string;
-  };
-  blockchainVerificationId: string;
-  createdAt: string;
-}
-
-interface ConsolidationRequestProps {
-  request: ConsolidationRequest;
-  onRespond: (requestId: string, response: 'ACCEPT' | 'DECLINE') => void;
-  isLoading: boolean;
-}
-
-import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Alert } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
@@ -43,6 +11,7 @@ type ConsolidationRequestNavigationProp = StackNavigationProp<RootStackParamList
 interface ConsolidationRequest {
   id: string;
   parcelId: string;
+  trackingNumber: string;
   destination: {
     address: string;
     latitude: number;
@@ -59,6 +28,16 @@ interface ConsolidationRequest {
   };
   blockchainVerificationId: string;
   createdAt: string;
+  mlScore?: {
+    confidence: number;
+    factors: {
+      distance: number;
+      capacity: number;
+      trustScore: number;
+      zoneFamiliarity: number;
+      slaFeasibility: number;
+    };
+  };
 }
 
 interface ConsolidationRequestProps {
@@ -81,6 +60,12 @@ export function ConsolidationRequest({ request, onRespond, isLoading }: Consolid
       hour: '2-digit', 
       minute: '2-digit' 
     });
+  };
+
+  const getConfidenceColor = (confidence: number) => {
+    if (confidence >= 80) return colors.success;
+    if (confidence >= 60) return colors.warning;
+    return colors.error;
   };
 
   return (
@@ -107,7 +92,7 @@ export function ConsolidationRequest({ request, onRespond, isLoading }: Consolid
       <View style={styles.content}>
         <View style={styles.parcelInfo}>
           <Text style={styles.parcelLabel}>Parcel ID:</Text>
-          <Text style={styles.parcelId}>{request.parcelId}</Text>
+          <Text style={styles.parcelId}>{request.trackingNumber || request.parcelId}</Text>
         </View>
 
         <View style={styles.carrierInfo}>
@@ -121,6 +106,35 @@ export function ConsolidationRequest({ request, onRespond, isLoading }: Consolid
             {request.destination.address}
           </Text>
         </View>
+
+        {/* ML Algorithm Score Display */}
+        {request.mlScore && (
+          <View style={styles.mlScoreContainer}>
+            <View style={styles.mlScoreHeader}>
+              <Ionicons name="analytics" size={14} color={colors.primary} />
+              <Text style={styles.mlScoreTitle}>ML Algorithm Analysis</Text>
+              <View style={[styles.confidenceBadge, { backgroundColor: getConfidenceColor(request.mlScore.confidence) + '20' }]}>
+                <Text style={[styles.confidenceText, { color: getConfidenceColor(request.mlScore.confidence) }]}>
+                  {request.mlScore.confidence}% confidence
+                </Text>
+              </View>
+            </View>
+            <View style={styles.factorsGrid}>
+              <View style={styles.factorItem}>
+                <Text style={styles.factorLabel}>Distance</Text>
+                <Text style={styles.factorValue}>{Math.round(request.mlScore.factors.distance * 100)}%</Text>
+              </View>
+              <View style={styles.factorItem}>
+                <Text style={styles.factorLabel}>Capacity</Text>
+                <Text style={styles.factorValue}>{Math.round(request.mlScore.factors.capacity * 100)}%</Text>
+              </View>
+              <View style={styles.factorItem}>
+                <Text style={styles.factorLabel}>Trust</Text>
+                <Text style={styles.factorValue}>{Math.round(request.mlScore.factors.trustScore * 100)}%</Text>
+              </View>
+            </View>
+          </View>
+        )}
 
         <View style={styles.impactPreview}>
           <Text style={styles.impactTitle}>Estimated Impact:</Text>
@@ -129,64 +143,6 @@ export function ConsolidationRequest({ request, onRespond, isLoading }: Consolid
               <Ionicons name="time" size={14} color={colors.textSecondary} />
               <Text style={styles.impactText}>
                 +{request.estimatedImpact.additionalMinutes} min
-              </Text>
-            </View>
-            <View style={styles.impactItem}>
-              <Ionicons name="car" size={14} color={colors.textSecondary} />
-              <Text style={styles.impactText}>
-                +{request.estimatedImpact.additionalKilometers} km
-              </Text>
-            </View>
-          </View>
-        </View>
-      </View>
-
-      <View style={styles.tapHint}>
-        <Text style={styles.tapHintText}>Tap to view details and respond</Text>
-        <Ionicons name="chevron-forward" size={16} color={colors.textTertiary} />
-      </View>
-    </TouchableOpacity>
-  );
-}
-      <View style={styles.header}>
-        <View style={styles.titleRow}>
-          <Ionicons name="help-circle" size={20} color={colors.warning} />
-          <Text style={styles.title}>Assistance Request</Text>
-          <View style={styles.verificationBadge}>
-            <Ionicons name="shield-checkmark" size={12} color={colors.success} />
-            <Text style={styles.verificationText}>Verified</Text>
-          </View>
-        </View>
-        <Text style={styles.timestamp}>
-          {new Date(request.createdAt).toLocaleTimeString()}
-        </Text>
-      </View>
-
-      <View style={styles.content}>
-        <View style={styles.parcelInfo}>
-          <Text style={styles.parcelLabel}>Parcel ID:</Text>
-          <Text style={styles.parcelId}>{request.parcelId}</Text>
-        </View>
-
-        <View style={styles.carrierInfo}>
-          <Text style={styles.carrierLabel}>Delivering on behalf of:</Text>
-          <Text style={styles.carrierName}>{request.carrierName}</Text>
-        </View>
-
-        <View style={styles.destinationInfo}>
-          <Ionicons name="location" size={16} color={colors.textSecondary} />
-          <Text style={styles.destinationAddress} numberOfLines={2}>
-            {request.destination.address}
-          </Text>
-        </View>
-
-        <View style={styles.impactPreview}>
-          <Text style={styles.impactTitle}>Estimated Impact:</Text>
-          <View style={styles.impactDetails}>
-            <View style={styles.impactItem}>
-              <Ionicons name="time" size={14} color={colors.textSecondary} />
-              <Text style={styles.impactText}>
-                +{request.estimatedImpact.additionalMinutes} minutes
               </Text>
             </View>
             <View style={styles.impactItem}>
@@ -287,6 +243,48 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
     marginLeft: spacing.sm,
     flex: 1,
+  },
+  mlScoreContainer: {
+    backgroundColor: colors.primary + '10',
+    padding: spacing.sm,
+    borderRadius: borderRadius.sm,
+    marginBottom: spacing.sm,
+  },
+  mlScoreHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: spacing.xs,
+  },
+  mlScoreTitle: {
+    ...typography.captionBold,
+    color: colors.primary,
+    marginLeft: spacing.xs,
+    flex: 1,
+  },
+  confidenceBadge: {
+    paddingHorizontal: spacing.xs,
+    paddingVertical: 2,
+    borderRadius: borderRadius.sm,
+  },
+  confidenceText: {
+    ...typography.small,
+    fontWeight: '600',
+  },
+  factorsGrid: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  factorItem: {
+    alignItems: 'center',
+  },
+  factorLabel: {
+    ...typography.small,
+    color: colors.textSecondary,
+    marginBottom: 2,
+  },
+  factorValue: {
+    ...typography.captionBold,
+    color: colors.primary,
   },
   impactPreview: {
     backgroundColor: colors.surfaceSecondary,
