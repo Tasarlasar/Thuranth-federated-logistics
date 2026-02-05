@@ -81,6 +81,8 @@ export interface Parcel {
   created_at: string;
 }
 
+export type SupabaseParcel = Parcel;
+
 // Service class for Supabase operations
 export class SupabaseService {
   private static instance: SupabaseService;

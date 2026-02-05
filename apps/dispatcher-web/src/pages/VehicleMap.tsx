@@ -230,13 +230,26 @@ export function VehicleMap() {
         <GoogleMap
           drivers={filteredVehicles.map(vehicle => ({
             id: vehicle.id,
+            dispatcher_id: 'default',
             name: vehicle.driverName,
-            current_location: vehicle.currentLocation,
-            status: vehicle.status.toLowerCase(),
-            vehicle_type: vehicle.isInternal ? 'Internal Fleet' : 'External Partner',
-            vehicle_license_plate: vehicle.licensePlate,
             phone: 'N/A',
-            current_zone: vehicle.currentLocation.address
+            vehicle_type: vehicle.isInternal ? 'MEDIUM' : 'LARGE',
+            vehicle_license_plate: vehicle.licensePlate,
+            capacity_weight: vehicle.capacity.weight,
+            capacity_volume: vehicle.capacity.volume,
+            status: vehicle.status.toLowerCase() as 'available' | 'busy' | 'offline',
+            current_zone: vehicle.currentLocation.address,
+            created_at: new Date().toISOString(),
+            current_location: {
+              id: `${vehicle.id}-location`,
+              driver_id: vehicle.id,
+              lat: vehicle.currentLocation.lat,
+              lng: vehicle.currentLocation.lng,
+              speed: 0,
+              heading: 0,
+              accuracy: 10,
+              updated_at: new Date().toISOString()
+            }
           }))}
           height="500px"
           onDriverClick={(driver) => {

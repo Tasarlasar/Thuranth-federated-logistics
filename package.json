@@ -10,6 +10,8 @@
   ],
   "scripts": {
     "build": "nx run-many --target=build --all",
+    "build:web": "cd apps/dispatcher-web && npm run build",
+    "vercel-build": "npm run build:web",
     "test": "nx run-many --target=test --all",
     "lint": "nx run-many --target=lint --all",
     "format": "prettier --write .",

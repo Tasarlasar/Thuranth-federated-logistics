@@ -141,3 +141,4 @@ services/blockchain-service/network/chaincode-packages/
 # ✅ All example environment files
 # ✅ All setup and deployment scripts
 # =============================================================================
+.vercel

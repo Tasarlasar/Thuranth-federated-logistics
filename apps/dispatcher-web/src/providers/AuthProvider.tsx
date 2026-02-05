@@ -31,8 +31,28 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<ThuranThUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
+  // Demo mode - bypass authentication for production
+  const isDemoMode = import.meta.env.PROD && window.location.hostname.includes('vercel.app');
+
   useEffect(() => {
     console.log('🔥 Firebase Auth: Initializing auth state listener');
+    
+    if (isDemoMode) {
+      console.log('🎭 Demo Mode: Bypassing Firebase Auth');
+      // Create a demo user
+      const demoUser: ThuranThUser = {
+        uid: 'demo-user-123',
+        email: 'demo@thuranth.com',
+        displayName: 'Demo User',
+        role: 'dispatcher',
+        permissions: ['read:dashboard', 'read:vehicles', 'read:parcels', 'write:parcels'],
+        createdAt: new Date(),
+        lastLogin: new Date()
+      };
+      setUser(demoUser);
+      setIsLoading(false);
+      return;
+    }
     
     // Listen to auth state changes
     const unsubscribe = firebaseAuthService.onAuthStateChange((user) => {
@@ -45,9 +65,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
       console.log('🔥 Firebase Auth: Cleaning up auth state listener');
       unsubscribe();
     };
-  }, []);
+  }, [isDemoMode]);
 
   const login = async (email: string, password: string): Promise<void> => {
+    if (isDemoMode) {
+      console.log('🎭 Demo Mode: Simulating login');
+      return;
+    }
+
     try {
       setIsLoading(true);
       console.log('🔥 Firebase Auth: Attempting login for', email);
@@ -63,6 +88,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
   };
 
   const loginWithGoogle = async (): Promise<void> => {
+    if (isDemoMode) {
+      console.log('🎭 Demo Mode: Simulating Google login');
+      return;
+    }
+
     try {
       setIsLoading(true);
       console.log('🔥 Firebase Auth: Attempting Google login');
@@ -78,6 +108,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
   };
 
   const register = async (email: string, password: string, displayName: string, role: 'dispatcher' | 'admin' | 'manager' = 'dispatcher'): Promise<void> => {
+    if (isDemoMode) {
+      console.log('🎭 Demo Mode: Simulating registration');
+      return;
+    }
+
     try {
       setIsLoading(true);
       console.log('🔥 Firebase Auth: Attempting registration for', email);
@@ -93,6 +128,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
   };
 
   const logout = async (): Promise<void> => {
+    if (isDemoMode) {
+      console.log('🎭 Demo Mode: Simulating logout');
+      setUser(null);
+      return;
+    }
+
     try {
       setIsLoading(true);
       console.log('🔥 Firebase Auth: Attempting logout');

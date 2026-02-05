@@ -44,6 +44,10 @@ class FirebaseAuthService {
       // Get user profile from Firestore
       const userProfile = await this.getUserProfile(user.uid);
       
+      if (!userProfile) {
+        throw new Error('Failed to get user profile');
+      }
+      
       console.log('✅ Firebase Auth: User signed in successfully');
       return userProfile;
     } catch (error: any) {
